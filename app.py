@@ -53,7 +53,7 @@ class SocialOutputs(BaseModel):
         description="3-5 konkrét vágási, B-roll vagy képernyőszöveg (on-screen text) javaslat"
     )
     youtube_shorts_pack: str = Field(
-        description="3 kattintásmágnes YouTube Shorts címötlet + rövid leírás hashtagekkel"
+        description="Rövid videós csomag fix szerkezetben: külön sorokban 1., 2., 3. címötlet, utána üres sor, majd 'Leírás: ...', majd üres sor és 'Hashtagek: #tag1 #tag2 #tag3'."
     )
     linkedin_post: str = Field(
         description="Figyelemfelkeltő, strukturált LinkedIn poszt ütős nyitással, rövid bekezdésekkel, **kiemelt** részekkel és releváns hashtagekkel"
@@ -62,7 +62,7 @@ class SocialOutputs(BaseModel):
         description="Figyelemfelkeltő, pörgős és közösségépítő Facebook poszt: erős nyitósor, **kiemelt** fókuszpontok, emojikkal tagolt felsorolás, ütős záró kérdés és 2-3 hashtag"
     )
     ai_video_prompts: list[str] = Field(
-        description="3-5 konkrét, angol nyelvű AI videógenerátor prompt (kamera mozgás, fényelés, téma, jelenet) a vágási tippek és a szkript alapján"
+        description="Pontosan 4 részletes, angol nyelvű AI videóprompt (téma, fények, kameramozgás), mindegyik végén fixen '--ar 9:16' paraméterrel."
     )
     x_thread: list[str] = Field(
         description="4-6 részes X (Twitter) thread, posztonként max 280 karakterben"
@@ -226,6 +226,9 @@ def _resolve_api_key(override_key: str = "") -> str:
 def _fix_known_typos_text(s: str) -> str:
     s = s.replace("\nNked ", "\nNeked ").replace("\nnked ", "\nneked ")
     s = s.replace("\u00cdgygyárts", "\u00cdgy gyárts").replace("\u00edgygyárts", "\u00edgy gyárts")
+    s = s.replace("órákig titeket a tökéletes mondat csiszolása", "órákig leköt a tökéletes mondat csiszolása")
+    s = s.replace("Írj meg neked mi ", "Írd meg, neked mi ")
+    s = s.replace("Hashtagjeink:", "Hashtagek:").replace("Hashtagok:", "Hashtagek:")
     return s
 
 def _clean_hungarian_typos(val):
@@ -275,6 +278,8 @@ def generate_social_content(
                 "- Ne ismételd ugyanazokat a kulcsszavakat és fordulatokat minden blokkban: a szkript legyen természetes beszédnyelv, a Facebook és LinkedIn poszt eltérő nézőpontból bontsa ki a témát, az X thread és a hírlevél pedig ne másolja szó szerint a posztokat.\n"
                 "- A véglegesítés előtt ellenőrizd a magyar helyesírást, és ne hagyj ki betűket a szavak elejéről.\n\n"
                 "- A hírlevél-vázlat és minden formátum tartsa be a megadott tegező/magázó hangnemet (ne válts udvariaskodó magázásra, ha a stílus tegező), és ne ismételd ugyanazt a nyitómondatot több blokkban.\n"
+                "- Tegező stílusnál a hírlevél mindig barátságos 'Szia!' vagy 'Szia,' megszólítással induljon (ne használd az 'Üdvözöllek!' formát).\n"
+                "- A youtube_shorts_pack mezőt fix szerkezetben, külön sorokban add meg (1., 2., 3. cím külön sorban, alatta 'Leírás: ...', alatta 'Hashtagek: ...'), az ai_video_prompts mezőben pedig mind a 4 angol prompt végén szerepeljen a '--ar 9:16'.\n"
         f"Forrásszöveg:\n{transcript[:35000]}"
     )
 
