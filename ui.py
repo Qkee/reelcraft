@@ -11,6 +11,14 @@ from app import (
     get_transcript,
     generate_social_content,
 )
+from auth import (
+    is_db_configured,
+    get_user_by_email,
+    register_user,
+    login_user,
+    increment_free_uses,
+    upgrade_user_to_pro,
+)
 
 load_dotenv()
 
@@ -37,9 +45,18 @@ UI_TEXTS = {
         "m2_lbl": "Tech, Shorts, B2B, Podcast, Tutorial, Launch",
         "m3_val": "Több nyelv",
         "m3_lbl": "Felületi és kimeneti nyelvi támogatás",
-        "m4_val": "Pro + BYOK",
-        "m4_lbl": "Kényelmi Pro kód vagy saját API kulcs",
+        "m4_val": "Fiók + Pro",
+        "m4_lbl": "Tartós kvóta, Pro kód vagy saját API kulcs",
         "ui_lang_label": "🌐 Language / Felület nyelve",
+        "auth_title": "👤 Felhasználói fiók",
+        "tab_login": "Belépés",
+        "tab_register": "Regisztráció",
+        "email_label": "E-mail cím",
+        "pass_label": "Jelszó",
+        "login_btn": "Bejelentkezés",
+        "reg_btn": "Fiók létrehozása (2 ingyenes próba)",
+        "logout_btn": "Kijelentkezés",
+        "login_required": "🔐 A generáláshoz jelentkezz be vagy regisztrálj a bal oldali sávban (ingyenes fiókkal 2 próba jár)!",
         "step1_title": "🎛️ 1. Forrás, nyelv és célközönség beállítása",
         "url_label": "YouTube videó URL vagy ID",
         "url_placeholder": "https://www.youtube.com/watch?v=...",
@@ -58,7 +75,7 @@ UI_TEXTS = {
         "spinner": "Forrás elemzése és teljes Creator Pack felépítése...",
         "warn_missing_input": "Add meg a YouTube-videó URL-jét, vagy illessz be kézi forrásszöveget.",
         "warn_empty_text": "A forrásszöveg üres.",
-        "warn_limit_reached": "🔒 Elérted az ingyenes próba limitet ({limit} generálás). A folytatáshoz add meg a **Pro Hozzáférési Kódodat** a bal oldali sávban (kulcs nélküli kényelmi csomag), vagy illeszd be a saját ingyenes Gemini API-kulcsodat a Haladó beállításoknál!",
+        "warn_limit_reached": "🔒 A fiókod elérte az ingyenes próba limitet ({limit} generálás). Aktiválj egy **Pro Hozzáférési Kódot** a bal oldali sávban (tartósan Pro lesz a fiókod), vagy adj meg saját Gemini API-kulcsot a Haladó beállításoknál!",
         "warn_yt_block": "A felhős szerverről most nem sikerült automatikusan lekérni a YouTube-feliratot (a YouTube gyakran korlátozza a felhős IP-kéréseket). Nyisd meg a lent kinyílt **Haladó beállítások** részt, kattints a **Mintaforrás betöltése** gombra vagy másold be a saját szövegedet, és indítsd újra a generálást!",
         "err_general": "Nem sikerült feldolgozni a kérést ({err}). Próbáld meg kézi forrásszöveggel a Haladó beállításoknál, vagy ellenőrizd a Gemini API-kulcsot.",
         "hist_title": "🗂️ Munkamenet előzményei",
@@ -66,12 +83,13 @@ UI_TEXTS = {
         "hist_load_btn": "Kiválasztott betöltése",
         "hist_empty": "A jelenlegi munkamenetben még nem történt generálás.",
         "api_box_title": "💎 Csomag & Hozzáférés",
-        "pro_code_label": "Pro Hozzáférési Kód (Kulcs nélküli mód)",
+        "pro_code_label": "Pro Kód aktiválása a fiókhoz",
         "pro_code_placeholder": "Írd be a VIP / Pro kódot...",
-        "pro_active": "🌟 PRO Kényelmi Mód aktív (Korlátlan, kulcs nélkül)",
+        "pro_activate_btn": "Pro kód aktiválása",
+        "pro_active": "🌟 PRO Kényelmi Fiók aktív (Korlátlan, kulcs nélkül)",
         "pro_invalid": "❌ Érvénytelen Pro kód",
         "byok_active": "🔑 BYOK mód aktív (Saját API kulcs – Korlátlan)",
-        "free_status": "🎁 Ingyenes próba: {used} / {limit} felhasználva",
+        "free_status": "🎁 Ingyenes keret: {used} / {limit} felhasználva",
         "step2_title": "📦 2. Elkészült Creator Pack",
         "active_pack": "Aktív csomag",
         "dl_md": "⬇️ Teljes csomag letöltése (.md)",
@@ -102,9 +120,18 @@ UI_TEXTS = {
         "m2_lbl": "Tech, Shorts, B2B, Podcast, Tutorial, Launch",
         "m3_val": "Multi-lang",
         "m3_lbl": "UI language switcher + output languages",
-        "m4_val": "Pro + BYOK",
-        "m4_lbl": "Keyless Pro Pass or own API key",
+        "m4_val": "Account + Pro",
+        "m4_lbl": "Persistent quota, Pro Pass or own API key",
         "ui_lang_label": "🌐 Language / Interface language",
+        "auth_title": "👤 User Account",
+        "tab_login": "Log In",
+        "tab_register": "Sign Up",
+        "email_label": "Email address",
+        "pass_label": "Password",
+        "login_btn": "Log In",
+        "reg_btn": "Create Account (2 free trials)",
+        "logout_btn": "Log Out",
+        "login_required": "🔐 Please log in or create a free account in the left sidebar to generate (includes 2 free trials)!",
         "step1_title": "🎛️ 1. Source, language & audience setup",
         "url_label": "YouTube video URL or ID",
         "url_placeholder": "https://www.youtube.com/watch?v=...",
@@ -123,7 +150,7 @@ UI_TEXTS = {
         "spinner": "Analyzing source and building your Creator Pack...",
         "warn_missing_input": "Provide a YouTube video URL/ID or paste manual source text.",
         "warn_empty_text": "Source text is empty.",
-        "warn_limit_reached": "🔒 Free trial limit reached ({limit} generations). Enter your **Pro Access Code** in the left sidebar for unlimited keyless access, or paste your own Gemini API key under Advanced settings!",
+        "warn_limit_reached": "🔒 Your account reached the free trial limit ({limit} generations). Activate a **Pro Access Code** in the left sidebar to upgrade permanently, or paste your own Gemini API key under Advanced settings!",
         "warn_yt_block": "Could not automatically fetch the YouTube transcript from the cloud server (YouTube often restricts cloud IP requests). Expand **Advanced settings** below, click **Load sample source** or paste your own text, and run again!",
         "err_general": "Could not process the request ({err}). Try pasting manual text under Advanced settings or verify your Gemini API key.",
         "hist_title": "🗂️ Session history",
@@ -131,12 +158,13 @@ UI_TEXTS = {
         "hist_load_btn": "Load selected",
         "hist_empty": "No generations yet in this session.",
         "api_box_title": "💎 Plan & Access",
-        "pro_code_label": "Pro Access Code (Keyless Mode)",
+        "pro_code_label": "Activate Pro Code on Account",
         "pro_code_placeholder": "Enter VIP / Pro code...",
-        "pro_active": "🌟 PRO Keyless Mode active (Unlimited)",
+        "pro_activate_btn": "Activate Pro Code",
+        "pro_active": "🌟 PRO Keyless Account active (Unlimited)",
         "pro_invalid": "❌ Invalid Pro code",
         "byok_active": "🔑 BYOK mode active (Custom API key – Unlimited)",
-        "free_status": "🎁 Free trial: {used} / {limit} used",
+        "free_status": "🎁 Free quota: {used} / {limit} used",
         "step2_title": "📦 2. Generated Creator Pack",
         "active_pack": "Active pack",
         "dl_md": "⬇️ Download full pack (.md)",
@@ -158,7 +186,6 @@ UI_TEXTS = {
     },
 }
 
-# Fallback a többi nyelvre az angol szövegekből, hogy ne legyen KeyError
 for code in ("es", "fr", "de", "pt"):
     UI_TEXTS[code] = UI_TEXTS["en"].copy()
 
@@ -183,23 +210,11 @@ SAMPLE_TRANSCRIPT = (
 )
 
 
-def get_valid_pro_codes() -> set[str]:
-    raw_codes = ""
-    try:
-        if "PRO_ACCESS_CODES" in st.secrets:
-            raw_codes = str(st.secrets["PRO_ACCESS_CODES"])
-    except Exception:
-        pass
-    if not raw_codes:
-        raw_codes = os.getenv("PRO_ACCESS_CODES", "REELPRO2026")
-    return {c.strip() for c in raw_codes.split(",") if c.strip()}
-
-
 def render_sidebar_card(text: str, accent: str = "indigo") -> None:
     borders = {
         "indigo": ("rgba(30, 41, 59, 0.92)", "rgba(167, 139, 250, 0.35)"),
-        "emerald": ("rgba(6, 78, 59, 0.72)", "rgba(52, 211, 153, 0.45)"),
-        "rose": ("rgba(127, 29, 29, 0.72)", "rgba(248, 113, 113, 0.45)"),
+        "emerald": ("rgba(6, 78, 59, 0.78)", "rgba(52, 211, 153, 0.45)"),
+        "rose": ("rgba(127, 29, 29, 0.78)", "rgba(248, 113, 113, 0.45)"),
     }
     bg, border = borders.get(accent, borders["indigo"])
     st.sidebar.markdown(
@@ -211,12 +226,26 @@ def render_sidebar_card(text: str, accent: str = "indigo") -> None:
             padding: 0.72rem 0.85rem;
             margin: 0.35rem 0 0.65rem 0;
             color: #f8fafc;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             line-height: 1.45;
+            word-break: break-word;
         ">{text}</div>
         """,
         unsafe_allow_html=True,
     )
+
+
+def get_valid_pro_codes() -> set[str]:
+    raw_codes = ""
+    try:
+        if "PRO_ACCESS_CODES" in st.secrets:
+            raw_codes = str(st.secrets["PRO_ACCESS_CODES"])
+    except Exception:
+        pass
+    if not raw_codes:
+        raw_codes = os.getenv("PRO_ACCESS_CODES", "REELPRO2026")
+    return {c.strip() for c in raw_codes.split(",") if c.strip()}
+
 
 def build_markdown(source_id: str, tone_slug: str, lang_slug: str, result: SocialOutputs) -> str:
     cues_md = "\n".join(f"- {cue}" for cue in result.visual_cues)
@@ -243,8 +272,8 @@ if "show_advanced" not in st.session_state:
     st.session_state.show_advanced = False
 if "manual_text_value" not in st.session_state:
     st.session_state.manual_text_value = ""
-if "free_uses" not in st.session_state:
-    st.session_state.free_uses = 0
+if "user_email" not in st.session_state:
+    st.session_state.user_email = None
 
 t = UI_TEXTS.get(st.session_state.ui_lang, UI_TEXTS["hu"])
 
@@ -272,19 +301,6 @@ st.markdown(
         [data-testid="stSidebar"] label,
         [data-testid="stSidebar"] .stCaption,
         [data-testid="stSidebar"] p {
-            color: #f8fafc !important;
-        }
-        [data-testid="stSidebar"] div[data-testid="stNotification"],
-        [data-testid="stSidebar"] div[data-testid="stAlert"],
-        [data-testid="stSidebar"] .stAlert {
-            background: #1e293b !important;
-            background-color: #1e293b !important;
-            border: 1px solid rgba(167, 139, 250, 0.35) !important;
-            border-radius: 12px !important;
-        }
-        [data-testid="stSidebar"] div[data-testid="stNotification"] *,
-        [data-testid="stSidebar"] div[data-testid="stAlert"] *,
-        [data-testid="stSidebar"] .stAlert * {
             color: #f8fafc !important;
         }
         [data-testid="stSidebar"] [data-baseweb="input"],
@@ -420,23 +436,73 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# --- OLDALSÁV: PRO HOZZÁFÉRÉSI KÓD ÉS ELŐZMÉNYEK ---
-st.sidebar.markdown(f"### {t['api_box_title']}")
-pro_code_input = st.sidebar.text_input(
-    t["pro_code_label"],
-    type="password",
-    placeholder=t["pro_code_placeholder"],
-    key="pro_code_widget",
-).strip()
+# --- OLDALSÁV: FELHASZNÁLÓI FIÓK, CSOMAG ÉS ELŐZMÉNYEK ---
+st.sidebar.markdown(f"### {t['auth_title']}")
 
-valid_codes = get_valid_pro_codes()
-is_pro_user = bool(pro_code_input and pro_code_input in valid_codes)
+current_user = None
+if st.session_state.user_email and is_db_configured():
+    try:
+        current_user = get_user_by_email(st.session_state.user_email)
+    except Exception as db_err:
+        render_sidebar_card(f"⚠️ {db_err}", "rose")
 
-if pro_code_input:
-    if is_pro_user:
+if not is_db_configured():
+    render_sidebar_card("⚠️ Supabase nincs beállítva a Secrets-ben.", "rose")
+elif current_user:
+    render_sidebar_card(f"👤 <b>{current_user['email']}</b>", "indigo")
+    if st.sidebar.button(t["logout_btn"], use_container_width=True):
+        st.session_state.user_email = None
+        st.session_state.history = []
+        st.session_state.active_item = None
+        st.rerun()
+
+    st.sidebar.divider()
+    st.sidebar.markdown(f"### {t['api_box_title']}")
+    is_pro_account = current_user.get("plan") == "pro"
+    used_count = int(current_user.get("free_uses", 0))
+
+    if is_pro_account:
         render_sidebar_card(t["pro_active"], "emerald")
     else:
-        render_sidebar_card(t["pro_invalid"], "rose")
+        render_sidebar_card(t["free_status"].format(used=used_count, limit=FREE_TRIAL_LIMIT), "indigo")
+        pro_code_input = st.sidebar.text_input(
+            t["pro_code_label"],
+            type="password",
+            placeholder=t["pro_code_placeholder"],
+            key="pro_code_widget",
+        ).strip()
+        if st.sidebar.button(t["pro_activate_btn"], use_container_width=True):
+            if pro_code_input and pro_code_input in get_valid_pro_codes():
+                try:
+                    upgrade_user_to_pro(current_user["email"])
+                    st.rerun()
+                except Exception as up_err:
+                    render_sidebar_card(f"⚠️ {up_err}", "rose")
+            else:
+                render_sidebar_card(t["pro_invalid"], "rose")
+else:
+    auth_tab_login, auth_tab_reg = st.sidebar.tabs([t["tab_login"], t["tab_register"]])
+    with auth_tab_login:
+        login_email = st.text_input(t["email_label"], key="login_email_input")
+        login_pass = st.text_input(t["pass_label"], type="password", key="login_pass_input")
+        if st.button(t["login_btn"], use_container_width=True, key="login_submit_btn"):
+            try:
+                user_rec = login_user(login_email, login_pass)
+                st.session_state.user_email = user_rec["email"]
+                st.rerun()
+            except Exception as auth_err:
+                render_sidebar_card(f"❌ {auth_err}", "rose")
+
+    with auth_tab_reg:
+        reg_email = st.text_input(t["email_label"], key="reg_email_input")
+        reg_pass = st.text_input(t["pass_label"], type="password", key="reg_pass_input")
+        if st.button(t["reg_btn"], use_container_width=True, key="reg_submit_btn"):
+            try:
+                user_rec = register_user(reg_email, reg_pass)
+                st.session_state.user_email = user_rec["email"]
+                st.rerun()
+            except Exception as reg_err:
+                render_sidebar_card(f"❌ {reg_err}", "rose")
 
 st.sidebar.divider()
 st.sidebar.markdown(f"### {t['hist_title']}")
@@ -551,12 +617,8 @@ with st.container(border=True):
             type="password",
         ).strip()
 
-    # Oldalsáv státusz frissítése a BYOK / Free keret alapján
-    if not is_pro_user:
-        if custom_api_key:
-            render_sidebar_card(t["byok_active"], "emerald")
-        else:
-            render_sidebar_card(t["free_status"].format(used=st.session_state.free_uses, limit=FREE_TRIAL_LIMIT), "indigo")
+    if current_user and current_user.get("plan") != "pro" and custom_api_key:
+        render_sidebar_card(t["byok_active"], "emerald")
 
     st.markdown("")
     run_clicked = st.button(t["run_btn"], type="primary")
@@ -564,68 +626,74 @@ with st.container(border=True):
 if run_clicked:
     has_manual = bool(manual_text.strip())
     has_url = bool(url_input.strip())
-    has_unlimited = is_pro_user or bool(custom_api_key)
 
-    if not has_unlimited and st.session_state.free_uses >= FREE_TRIAL_LIMIT:
-        st.warning(t["warn_limit_reached"].format(limit=FREE_TRIAL_LIMIT))
-    elif not has_manual and not has_url:
-        st.warning(t["warn_missing_input"])
+    if not current_user:
+        st.warning(t["login_required"])
     else:
-        try:
-            with st.spinner(t["spinner"]):
-                if has_manual:
-                    source_id = extract_video_id(url_input) if has_url else "demo_or_manual"
-                    transcript = manual_text.strip()
+        is_pro_user = current_user.get("plan") == "pro"
+        used_count = int(current_user.get("free_uses", 0))
+        has_unlimited = is_pro_user or bool(custom_api_key)
+
+        if not has_unlimited and used_count >= FREE_TRIAL_LIMIT:
+            st.warning(t["warn_limit_reached"].format(limit=FREE_TRIAL_LIMIT))
+        elif not has_manual and not has_url:
+            st.warning(t["warn_missing_input"])
+        else:
+            try:
+                with st.spinner(t["spinner"]):
+                    if has_manual:
+                        source_id = extract_video_id(url_input) if has_url else "demo_or_manual"
+                        transcript = manual_text.strip()
+                    else:
+                        source_id = extract_video_id(url_input)
+                        transcript = get_transcript(source_id)
+
+                    if not transcript.strip():
+                        raise ValueError(t["warn_empty_text"])
+
+                    tone_slug, tone_desc = TONE_MAP[tone_key]
+                    lang_slug, lang_name = LANG_MAP[lang_key]
+                    result = generate_social_content(
+                        transcript,
+                        tone_desc,
+                        lang_name,
+                        custom_note,
+                        api_key=custom_api_key,
+                    )
+
+                    if not has_unlimited:
+                        increment_free_uses(current_user["email"], used_count)
+
+                    stamp_full = datetime.now().strftime("%Y%m%d_%H%M%S")
+                    stamp_short = datetime.now().strftime("%H:%M:%S")
+                    safe_id = "".join(ch if ch.isalnum() or ch in ("_", "-") else "_" for ch in source_id)[:24] or "custom_text"
+                    base_name = f"{safe_id}_{tone_slug}_{lang_slug}_{stamp_full}"
+
+                    md_text = build_markdown(source_id, tone_slug, lang_slug, result)
+                    json_text = json.dumps(result.model_dump(), ensure_ascii=False, indent=2)
+
+                    new_item = {
+                        "label": f"{source_id} ({tone_slug}, {lang_slug}) – {stamp_short}",
+                        "markdown": md_text,
+                        "json": json_text,
+                        "md_name": f"{base_name}.md",
+                        "json_name": f"{base_name}.json",
+                        "result": result,
+                    }
+                    st.session_state.history.insert(0, new_item)
+                    st.session_state.active_item = new_item
+                    st.session_state.show_advanced = False
+                    st.rerun()
+
+            except ValueError as ve:
+                st.warning(str(ve))
+            except Exception as exc:
+                err_msg = str(exc)
+                if "blocking requests from your IP" in err_msg or "cloud provider" in err_msg or "Could not retrieve a transcript" in err_msg:
+                    st.session_state.show_advanced = True
+                    st.warning(t["warn_yt_block"])
                 else:
-                    source_id = extract_video_id(url_input)
-                    transcript = get_transcript(source_id)
-
-                if not transcript.strip():
-                    raise ValueError(t["warn_empty_text"])
-
-                tone_slug, tone_desc = TONE_MAP[tone_key]
-                lang_slug, lang_name = LANG_MAP[lang_key]
-                result = generate_social_content(
-                    transcript,
-                    tone_desc,
-                    lang_name,
-                    custom_note,
-                    api_key=custom_api_key,
-                )
-
-                if not has_unlimited:
-                    st.session_state.free_uses += 1
-
-                stamp_full = datetime.now().strftime("%Y%m%d_%H%M%S")
-                stamp_short = datetime.now().strftime("%H:%M:%S")
-                safe_id = "".join(ch if ch.isalnum() or ch in ("_", "-") else "_" for ch in source_id)[:24] or "custom_text"
-                base_name = f"{safe_id}_{tone_slug}_{lang_slug}_{stamp_full}"
-
-                md_text = build_markdown(source_id, tone_slug, lang_slug, result)
-                json_text = json.dumps(result.model_dump(), ensure_ascii=False, indent=2)
-
-                new_item = {
-                    "label": f"{source_id} ({tone_slug}, {lang_slug}) – {stamp_short}",
-                    "markdown": md_text,
-                    "json": json_text,
-                    "md_name": f"{base_name}.md",
-                    "json_name": f"{base_name}.json",
-                    "result": result,
-                }
-                st.session_state.history.insert(0, new_item)
-                st.session_state.active_item = new_item
-                st.session_state.show_advanced = False
-                st.rerun()
-
-        except ValueError as ve:
-            st.warning(str(ve))
-        except Exception as exc:
-            err_msg = str(exc)
-            if "blocking requests from your IP" in err_msg or "cloud provider" in err_msg or "Could not retrieve a transcript" in err_msg:
-                st.session_state.show_advanced = True
-                st.warning(t["warn_yt_block"])
-            else:
-                st.error(t["err_general"].format(err=err_msg))
+                    st.error(t["err_general"].format(err=err_msg))
 
 active = st.session_state.active_item
 if active:
