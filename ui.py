@@ -740,55 +740,55 @@ elif current_user:
         st.rerun()
 
     st.sidebar.divider()
-    st.sidebar.markdown(f"### {t['api_box_title']}")
-    is_pro_account = current_user.get("plan") == "pro"
-    used_count = int(current_user.get("free_uses", 0))
-
-    if is_pro_account:
-        render_sidebar_card(t["pro_active"], "emerald")
-    else:
-        render_sidebar_card(t["free_status"].format(used=used_count, limit=FREE_TRIAL_LIMIT), "indigo")
-        pro_code_input = st.sidebar.text_input(
-            t["pro_code_label"],
-            type="password",
-            placeholder=t["pro_code_placeholder"],
-            key="pro_code_widget",
-        ).strip()
-        if st.sidebar.button(t["pro_activate_btn"], use_container_width=True):
-            if pro_code_input and (redeem_promo_code(pro_code_input) or pro_code_input.upper() in {c.upper() for c in get_valid_pro_codes()}):
-                try:
-                    upgrade_user_to_pro(current_user["email"])
-                    st.rerun()
-                except Exception as up_err:
-                    render_sidebar_card(f"⚠️ {up_err}", "rose")
-            else:
-                render_sidebar_card(t["pro_invalid"], "rose")
-
+    with st.sidebar.expander(f"🏷️ {t['brand_title']}", expanded=False):
+        saved_brand = str(current_user.get("brand_profile") or "")
+        bp_parsed = _parse_brand_profile(saved_brand)
+        bp_name = st.sidebar.text_input(t.get("bp_name_lbl", "Márka / Cégnév"), value=bp_parsed["name"], placeholder=t.get("bp_name_ph", "Pl.: ReelCraft"), key="bp_name_w")
+        bp_desc = st.sidebar.text_area(t.get("bp_desc_lbl", "Rövid leírás / Profil"), value=bp_parsed["desc"], height=68, placeholder=t.get("bp_desc_ph", "Rövid háttérleírás"), key="bp_desc_w")
+        bp_addr = st.sidebar.text_input(t.get("bp_addr_lbl", "Cím / Helyszín (opcionális)"), value=bp_parsed["address"], placeholder=t.get("bp_addr_ph", ""), key="bp_addr_w")
+        bp_phone = st.sidebar.text_input(t.get("bp_phone_lbl", "Telefonszám (opcionális)"), value=bp_parsed["phone"], placeholder=t.get("bp_phone_ph", ""), key="bp_phone_w")
+        bp_contact = st.sidebar.text_input(t.get("bp_contact_lbl", "E-mail / Weboldal (opcionális)"), value=bp_parsed["contact"], placeholder=t.get("bp_contact_ph", ""), key="bp_contact_w")
+        bp_extra = st.sidebar.text_area(t.get("bp_extra_lbl", "Egyéb / Stílus, nyitvatartás (opcionális)"), value=bp_parsed["extra"], height=68, placeholder=t.get("bp_extra_ph", ""), key="bp_extra_w")
+        brand_input = _format_brand_profile({
+            "name": bp_name,
+            "desc": bp_desc,
+            "address": bp_addr,
+            "phone": bp_phone,
+            "contact": bp_contact,
+            "extra": bp_extra,
+        })
+        if st.sidebar.button(t["brand_save_btn"], use_container_width=True):
+            try:
+                update_user_brand_profile(current_user["email"], brand_input)
+                st.sidebar.success(t["brand_saved"])
+                st.rerun()
+            except Exception as bp_err:
+                render_sidebar_card(f"⚠️ {bp_err}", "rose")
     st.sidebar.divider()
-    st.sidebar.markdown(f"### {t['brand_title']}")
-    saved_brand = str(current_user.get("brand_profile") or "")
-    bp_parsed = _parse_brand_profile(saved_brand)
-    bp_name = st.sidebar.text_input(t.get("bp_name_lbl", "Márka / Cégnév"), value=bp_parsed["name"], placeholder=t.get("bp_name_ph", "Pl.: ReelCraft"), key="bp_name_w")
-    bp_desc = st.sidebar.text_area(t.get("bp_desc_lbl", "Rövid leírás / Profil"), value=bp_parsed["desc"], height=68, placeholder=t.get("bp_desc_ph", "Rövid háttérleírás"), key="bp_desc_w")
-    bp_addr = st.sidebar.text_input(t.get("bp_addr_lbl", "Cím / Helyszín (opcionális)"), value=bp_parsed["address"], placeholder=t.get("bp_addr_ph", ""), key="bp_addr_w")
-    bp_phone = st.sidebar.text_input(t.get("bp_phone_lbl", "Telefonszám (opcionális)"), value=bp_parsed["phone"], placeholder=t.get("bp_phone_ph", ""), key="bp_phone_w")
-    bp_contact = st.sidebar.text_input(t.get("bp_contact_lbl", "E-mail / Weboldal (opcionális)"), value=bp_parsed["contact"], placeholder=t.get("bp_contact_ph", ""), key="bp_contact_w")
-    bp_extra = st.sidebar.text_area(t.get("bp_extra_lbl", "Egyéb / Stílus, nyitvatartás (opcionális)"), value=bp_parsed["extra"], height=68, placeholder=t.get("bp_extra_ph", ""), key="bp_extra_w")
-    brand_input = _format_brand_profile({
-        "name": bp_name,
-        "desc": bp_desc,
-        "address": bp_addr,
-        "phone": bp_phone,
-        "contact": bp_contact,
-        "extra": bp_extra,
-    })
-    if st.sidebar.button(t["brand_save_btn"], use_container_width=True):
-        try:
-            update_user_brand_profile(current_user["email"], brand_input)
-            st.sidebar.success(t["brand_saved"])
-            st.rerun()
-        except Exception as bp_err:
-            render_sidebar_card(f"⚠️ {bp_err}", "rose")
+    with st.sidebar.expander(f"💎 {t['api_box_title']}", expanded=False):
+        is_pro_account = current_user.get("plan") == "pro"
+        used_count = int(current_user.get("free_uses", 0))
+
+        if is_pro_account:
+            render_sidebar_card(t["pro_active"], "emerald")
+        else:
+            render_sidebar_card(t["free_status"].format(used=used_count, limit=FREE_TRIAL_LIMIT), "indigo")
+            pro_code_input = st.sidebar.text_input(
+                t["pro_code_label"],
+                type="password",
+                placeholder=t["pro_code_placeholder"],
+                key="pro_code_widget",
+            ).strip()
+            if st.sidebar.button(t["pro_activate_btn"], use_container_width=True):
+                if pro_code_input and (redeem_promo_code(pro_code_input) or pro_code_input.upper() in {c.upper() for c in get_valid_pro_codes()}):
+                    try:
+                        upgrade_user_to_pro(current_user["email"])
+                        st.rerun()
+                    except Exception as up_err:
+                        render_sidebar_card(f"⚠️ {up_err}", "rose")
+                else:
+                    render_sidebar_card(t["pro_invalid"], "rose")
+
 else:
     auth_tab_login, auth_tab_reg = st.sidebar.tabs([t["tab_login"], t["tab_register"]])
     with auth_tab_login:
