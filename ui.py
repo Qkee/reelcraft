@@ -94,8 +94,8 @@ UI_TEXTS = {
         "adv_title": "⚙️ Haladó beállítások (kézi szöveg / saját Gemini API kulcs – BYOK)",
         "byok_guide": "**BYOK (Bring Your Own Key) – 3 gyors lépés:**\n1. Nyisd meg a **Google AI Studio** felületét a Google-fiókoddal.\n2. Kattints a **Get API key** menüpontra, és hozz létre egy új kulcsot.\n3. Illeszd be az alábbi mezőbe (így a saját kvótádat használod, extra közvetítői díj nélkül).",
         "sample_btn": "🧪 Mintaforrás betöltése a kézi szövegmezőbe",
-        "manual_label": "Kézi leirat vagy forrásszöveg (YouTube-blokk vagy hiányzó felirat esetén ezt használja)",
-        "manual_placeholder": "Másold be ide a YouTube videó leiratát, cikkét vagy jegyzeteit...",
+        "manual_label": "✍️ Alapanyag / Jegyzet / Ajánlat (bármit beírhatsz ide – ebből készül a tartalom)",
+        "manual_placeholder": "Írd le szabadon a napi ajánlatot, akciót, ötletet, jegyzetet, cikket vagy videóleiratot...",
         "api_key_label": "Saját Gemini API kulcs (BYOK)",
         "run_btn": "🚀 Creator Pack generálása",
         "spinner": "Forrás elemzése és teljes Creator Pack felépítése...",
@@ -185,8 +185,8 @@ UI_TEXTS = {
         "adv_title": "⚙️ Advanced settings (manual text / own Gemini API key – BYOK)",
         "byok_guide": "**BYOK (Bring Your Own Key) – 3 quick steps:**\n1. Open **Google AI Studio** with your Google account.\n2. Click **Get API key** and create a new key.\n3. Paste it below to use your own quota with zero middleman markup.",
         "sample_btn": "🧪 Load sample source into manual text box",
-        "manual_label": "Manual transcript or source text (used on YouTube blocks or missing captions)",
-        "manual_placeholder": "Paste video transcript, article, or notes here...",
+        "manual_label": "✍️ Source text / Notes / Offer (write anything here – posts are generated from this)",
+        "manual_placeholder": "Write any daily offer, idea, notes, article, or video transcript here...",
         "api_key_label": "Your Gemini API key (BYOK)",
         "run_btn": "🚀 Generate Creator Pack",
         "spinner": "Analyzing source and building your Creator Pack...",
@@ -1025,6 +1025,15 @@ with st.container(border=True):
         placeholder=t["url_placeholder"],
     )
 
+    manual_text = st.text_area(
+        t["manual_label"],
+        value=st.session_state.manual_text_value,
+        height=145,
+        placeholder=t["manual_placeholder"],
+        key="primary_source_textarea",
+    )
+    st.session_state.manual_text_value = manual_text
+
     col1, col2, col3 = st.columns(3)
     with col1:
         tone_key = st.selectbox(
@@ -1070,13 +1079,7 @@ with st.container(border=True):
             st.session_state.manual_text_value = SAMPLE_TRANSCRIPT
             st.rerun()
 
-        manual_text = st.text_area(
-            t["manual_label"],
-            value=st.session_state.manual_text_value,
-            height=150,
-            placeholder=t["manual_placeholder"],
-        )
-        st.session_state.manual_text_value = manual_text
+
 
         custom_api_key = st.text_input(
             t["api_key_label"],
