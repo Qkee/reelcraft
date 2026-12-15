@@ -657,7 +657,7 @@ st.markdown(
         }
         div[data-testid="stVerticalBlockBorderWrapper"] {
             border-radius: 18px !important;
-            background: rgba(255, 255, 255, 0.88) !important;
+            background: rgba(15, 23, 42, 0.78) !important;
             backdrop-filter: blur(8px) !important;
             border-color: rgba(124, 58, 237, 0.22) !important;
             box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06) !important;
@@ -680,7 +680,7 @@ st.markdown(
         div[data-testid="stExpander"] {
             border-radius: 16px !important;
             border: 1.5px solid rgba(124, 58, 237, 0.42) !important;
-            background: linear-gradient(135deg, rgba(124, 58, 237, 0.08) 0%, rgba(14, 165, 233, 0.07) 100%), rgba(255, 255, 255, 0.92) !important;
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.08) 0%, rgba(14, 165, 233, 0.07) 100%), rgba(15, 23, 42, 0.78) !important;
             box-shadow: 0 10px 26px rgba(79, 70, 229, 0.10) !important;
             margin-bottom: 1.15rem !important;
             overflow: hidden !important;
@@ -688,7 +688,7 @@ st.markdown(
         div[data-testid="stExpander"] summary {
             padding: 0.35rem 0.6rem !important;
             font-weight: 700 !important;
-            color: #1e1b4b !important;
+            color: #f8fafc !important;
         }
         div[data-testid="stExpander"] summary:hover {
             background: rgba(124, 58, 237, 0.07) !important;
