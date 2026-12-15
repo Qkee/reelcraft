@@ -147,6 +147,18 @@ def upgrade_user_to_pro(email: str) -> dict | None:
     return rows[0] if rows else None
 
 
+def update_user_brand_profile(email: str, brand_profile: str) -> dict | None:
+    clean_email = email.strip().lower()
+    encoded = urllib.parse.quote(clean_email, safe="")
+    rows = _supabase_request(
+        "PATCH",
+        f"users?email=eq.{encoded}",
+        payload={"brand_profile": brand_profile.strip()},
+        extra_headers={"Prefer": "return=representation"},
+    )
+    return rows[0] if rows else None
+
+
 def save_generation(
     email: str,
     label: str,

@@ -20,6 +20,7 @@ from auth import (
     login_user,
     increment_free_uses,
     upgrade_user_to_pro,
+    update_user_brand_profile,
     save_generation,
     get_user_generations,
 )
@@ -96,6 +97,12 @@ UI_TEXTS = {
         "pro_code_placeholder": "Írd be a VIP / Pro kódot...",
         "pro_activate_btn": "Pro kód aktiválása",
         "pro_active": "🌟 PRO Kényelmi Fiók aktív (Korlátlan, kulcs nélkül)",
+        "brand_title": "🏷️ Márkaprofil / Fix adatok",
+        "brand_label": "Cégnév, cím, nyitvatartás, állandó stílus",
+        "brand_placeholder": "Pl.: Harap6 Büfékocsi | Nyíregyháza, Nyíregyházi út 2. | H–Szo 11:00–20:00 | Tegeződő, közvetlen stílus",
+        "brand_save_btn": "💾 Márkaprofil mentése",
+        "brand_saved": "✅ Márkaprofil elmentve!",
+        "use_brand_chk": "🏷️ Mentett márkaprofil automatikus beépítése a posztokba",
         "pro_invalid": "❌ Érvénytelen Pro kód",
         "byok_active": "🔑 BYOK mód aktív (Saját API kulcs – Korlátlan)",
         "free_status": "🎁 Ingyenes keret: {used} / {limit} felhasználva",
@@ -181,6 +188,12 @@ UI_TEXTS = {
         "pro_code_placeholder": "Enter VIP / Pro code...",
         "pro_activate_btn": "Activate Pro Code",
         "pro_active": "🌟 PRO Keyless Account active (Unlimited)",
+        "brand_title": "🏷️ Brand Profile / Fixed Info",
+        "brand_label": "Brand name, address, hours, default style",
+        "brand_placeholder": "E.g.: Harap6 Food Truck | 2 Nyíregyházi út | Mon–Sat 11:00–20:00 | Friendly local tone",
+        "brand_save_btn": "💾 Save Brand Profile",
+        "brand_saved": "✅ Brand profile saved!",
+        "use_brand_chk": "🏷️ Automatically include saved brand profile in posts",
         "pro_invalid": "❌ Invalid Pro code",
         "byok_active": "🔑 BYOK mode active (Custom API key – Unlimited)",
         "free_status": "🎁 Free quota: {used} / {limit} used",
@@ -576,6 +589,24 @@ elif current_user:
                     render_sidebar_card(f"⚠️ {up_err}", "rose")
             else:
                 render_sidebar_card(t["pro_invalid"], "rose")
+
+    st.sidebar.divider()
+    st.sidebar.markdown(f"### {t['brand_title']}")
+    saved_brand = str(current_user.get("brand_profile") or "")
+    brand_input = st.sidebar.text_area(
+        t["brand_label"],
+        value=saved_brand,
+        height=105,
+        placeholder=t["brand_placeholder"],
+        key="brand_profile_widget",
+    )
+    if st.sidebar.button(t["brand_save_btn"], use_container_width=True):
+        try:
+            update_user_brand_profile(current_user["email"], brand_input)
+            st.sidebar.success(t["brand_saved"])
+            st.rerun()
+        except Exception as bp_err:
+            render_sidebar_card(f"⚠️ {bp_err}", "rose")
 else:
     auth_tab_login, auth_tab_reg = st.sidebar.tabs([t["tab_login"], t["tab_register"]])
     with auth_tab_login:
@@ -707,6 +738,11 @@ with st.container(border=True):
         value=PRESET_MAP[preset_key][1],
         placeholder=t["note_placeholder"],
     )
+    active_brand_profile = ""
+    if current_user and str(current_user.get("brand_profile") or "").strip():
+        use_brand = st.checkbox(t["use_brand_chk"], value=True, key="use_brand_chk_widget")
+        if use_brand:
+            active_brand_profile = str(current_user.get("brand_profile") or "").strip()
 
     with st.expander(t["adv_title"], expanded=st.session_state.show_advanced):
         st.markdown(t["byok_guide"])
@@ -769,6 +805,7 @@ if run_clicked:
                         lang_name,
                         custom_note,
                         api_key=custom_api_key,
+                        brand_profile=active_brand_profile,
                     )
 
                     if not has_unlimited:

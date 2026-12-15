@@ -190,10 +190,16 @@ def generate_social_content(
     language_name: str,
     custom_note: str = "",
     api_key: str = "",
+    brand_profile: str = "",
 ) -> SocialOutputs:
     resolved_key = _resolve_api_key(api_key)
     client = genai.Client(api_key=resolved_key)
     extra = f"\nCélközönség / extra instrukció: {custom_note.strip()}" if custom_note.strip() else ""
+    if brand_profile.strip():
+        extra += (
+            f"\nMentett márkaprofil / állandó cégadatok (építsd be természetesen a posztokba és a videós leírásokba, "
+            f"például a nevet, címet, nyitvatartást vagy elérhetőséget):\n{brand_profile.strip()}"
+        )
 
     prompt = (
         "Te egy profi közösségi média tartalomstratéga és figyelemfelkeltő szövegíró vagy. "
