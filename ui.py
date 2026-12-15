@@ -473,6 +473,18 @@ st.markdown(
             color: #f8fafc !important;
             border-color: rgba(148, 163, 184, 0.4) !important;
         }
+            [data-testid="stSidebar"] button {
+        background-color: #312e81 !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(167, 139, 250, 0.55) !important;
+    }
+    [data-testid="stSidebar"] button * {
+        color: #ffffff !important;
+    }
+    [data-testid="stSidebar"] button:hover {
+        background-color: #4338ca !important;
+        border-color: #c4b5fd !important;
+    }
         [data-testid="stSidebar"] [data-baseweb="select"] span {
             color: #f8fafc !important;
         }
