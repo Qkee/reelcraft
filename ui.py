@@ -20,11 +20,14 @@ from auth import (
     login_user,
     increment_free_uses,
     upgrade_user_to_pro,
+    save_generation,
+    get_user_generations,
 )
 
 load_dotenv()
 
 FREE_TRIAL_LIMIT = 2
+HISTORY_LIMIT = 25
 
 UI_LANG_MAP = {
     "hu": ("🇭🇺", "Magyar"),
@@ -84,10 +87,10 @@ UI_TEXTS = {
         "warn_limit_reached": "🔒 A fiókod elérte az ingyenes próba limitet ({limit} generálás). Aktiválj egy **Pro Hozzáférési Kódot** a bal oldali sávban (tartósan Pro lesz a fiókod), vagy adj meg saját Gemini API-kulcsot a Haladó beállításoknál!",
         "warn_yt_block": "A felhős szerverről most nem sikerült automatikusan lekérni a YouTube-feliratot (a YouTube gyakran korlátozza a felhős IP-kéréseket). Nyisd meg a lent kinyílt **Haladó beállítások** részt, kattints a **Mintaforrás betöltése** gombra vagy másold be a saját szövegedet, és indítsd újra a generálást!",
         "err_general": "Nem sikerült feldolgozni a kérést ({err}). Próbáld meg kézi forrásszöveggel a Haladó beállításoknál, vagy ellenőrizd a Gemini API-kulcsot.",
-        "hist_title": "🗂️ Munkamenet előzményei",
+        "hist_title": "🗂️ Mentett előzmények",
         "hist_select": "Korábbi generálás betöltése",
         "hist_load_btn": "Kiválasztott betöltése",
-        "hist_empty": "A jelenlegi munkamenetben még nem történt generálás.",
+        "hist_empty": "Ehhez a fiókhoz még nincs mentett generálás.",
         "api_box_title": "💎 Csomag & Hozzáférés",
         "pro_code_label": "Pro Kód aktiválása a fiókhoz",
         "pro_code_placeholder": "Írd be a VIP / Pro kódot...",
@@ -163,10 +166,10 @@ UI_TEXTS = {
         "warn_limit_reached": "🔒 Your account reached the free trial limit ({limit} generations). Activate a **Pro Access Code** in the left sidebar to upgrade permanently, or paste your own Gemini API key under Advanced settings!",
         "warn_yt_block": "Could not automatically fetch the YouTube transcript from the cloud server (YouTube often restricts cloud IP requests). Expand **Advanced settings** below, click **Load sample source** or paste your own text, and run again!",
         "err_general": "Could not process the request ({err}). Try pasting manual text under Advanced settings or verify your Gemini API key.",
-        "hist_title": "🗂️ Session history",
+        "hist_title": "🗂️ Saved history",
         "hist_select": "Load previous generation",
         "hist_load_btn": "Load selected",
-        "hist_empty": "No generations yet in this session.",
+        "hist_empty": "No saved generations for this account yet.",
         "api_box_title": "💎 Plan & Access",
         "pro_code_label": "Activate Pro Code on Account",
         "pro_code_placeholder": "Enter VIP / Pro code...",
@@ -299,10 +302,32 @@ def build_markdown(source_id: str, tone_slug: str, lang_slug: str, result: Socia
     )
 
 
+def _hydrate_history_from_db(email: str) -> list[dict]:
+    items: list[dict] = []
+    for row in get_user_generations(email, limit=HISTORY_LIMIT):
+        try:
+            parsed_res = SocialOutputs.model_validate_json(row["json_text"])
+            items.append(
+                {
+                    "label": row["label"],
+                    "markdown": row["markdown_text"],
+                    "json": row["json_text"],
+                    "md_name": row["md_name"],
+                    "json_name": row["json_name"],
+                    "result": parsed_res,
+                }
+            )
+        except Exception:
+            continue
+    return items
+
+
 if "ui_lang" not in st.session_state:
     st.session_state.ui_lang = "hu"
 if "history" not in st.session_state:
     st.session_state.history = []
+if "history_loaded_for" not in st.session_state:
+    st.session_state.history_loaded_for = None
 if "active_item" not in st.session_state:
     st.session_state.active_item = None
 if "show_advanced" not in st.session_state:
@@ -484,6 +509,11 @@ current_user = None
 if st.session_state.user_email and is_db_configured():
     try:
         current_user = get_user_by_email(st.session_state.user_email)
+        if current_user and st.session_state.history_loaded_for != current_user["email"]:
+            st.session_state.history = _hydrate_history_from_db(current_user["email"])
+            st.session_state.history_loaded_for = current_user["email"]
+            if st.session_state.history and st.session_state.active_item is None:
+                st.session_state.active_item = st.session_state.history[0]
     except Exception as db_err:
         render_sidebar_card(f"⚠️ {db_err}", "rose")
 
@@ -494,6 +524,7 @@ elif current_user:
     if st.sidebar.button(t["logout_btn"], use_container_width=True):
         st.session_state.user_email = None
         st.session_state.history = []
+        st.session_state.history_loaded_for = None
         st.session_state.active_item = None
         if "rc_sess" in st.query_params:
             del st.query_params["rc_sess"]
@@ -532,6 +563,8 @@ else:
             try:
                 user_rec = login_user(login_email, login_pass)
                 st.session_state.user_email = user_rec["email"]
+                st.session_state.history_loaded_for = None
+                st.session_state.active_item = None
                 st.query_params["rc_sess"] = _make_session_token(user_rec["email"])
                 st.rerun()
             except Exception as auth_err:
@@ -544,6 +577,9 @@ else:
             try:
                 user_rec = register_user(reg_email, reg_pass)
                 st.session_state.user_email = user_rec["email"]
+                st.session_state.history = []
+                st.session_state.history_loaded_for = user_rec["email"]
+                st.session_state.active_item = None
                 st.query_params["rc_sess"] = _make_session_token(user_rec["email"])
                 st.rerun()
             except Exception as reg_err:
@@ -721,18 +757,35 @@ if run_clicked:
                     safe_id = "".join(ch if ch.isalnum() or ch in ("_", "-") else "_" for ch in source_id)[:24] or "custom_text"
                     base_name = f"{safe_id}_{tone_slug}_{lang_slug}_{stamp_full}"
 
+                    item_label = f"{source_id} ({tone_slug}, {lang_slug}) – {stamp_short}"
+                    md_name = f"{base_name}.md"
+                    json_name = f"{base_name}.json"
                     md_text = build_markdown(source_id, tone_slug, lang_slug, result)
                     json_text = json.dumps(result.model_dump(), ensure_ascii=False, indent=2)
 
+                    try:
+                        save_generation(
+                            email=current_user["email"],
+                            label=item_label,
+                            md_name=md_name,
+                            json_name=json_name,
+                            markdown_text=md_text,
+                            json_text=json_text,
+                        )
+                    except Exception as save_err:
+                        st.toast(f"Mentési figyelmeztetés: {save_err}")
+
                     new_item = {
-                        "label": f"{source_id} ({tone_slug}, {lang_slug}) – {stamp_short}",
+                        "label": item_label,
                         "markdown": md_text,
                         "json": json_text,
-                        "md_name": f"{base_name}.md",
-                        "json_name": f"{base_name}.json",
+                        "md_name": md_name,
+                        "json_name": json_name,
                         "result": result,
                     }
                     st.session_state.history.insert(0, new_item)
+                    st.session_state.history = st.session_state.history[:HISTORY_LIMIT]
+                    st.session_state.history_loaded_for = current_user["email"]
                     st.session_state.active_item = new_item
                     st.session_state.show_advanced = False
                     st.rerun()

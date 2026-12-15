@@ -145,3 +145,38 @@ def upgrade_user_to_pro(email: str) -> dict | None:
         extra_headers={"Prefer": "return=representation"},
     )
     return rows[0] if rows else None
+
+
+def save_generation(
+    email: str,
+    label: str,
+    md_name: str,
+    json_name: str,
+    markdown_text: str,
+    json_text: str,
+) -> dict | None:
+    clean_email = email.strip().lower()
+    rows = _supabase_request(
+        "POST",
+        "generations",
+        payload={
+            "user_email": clean_email,
+            "label": label,
+            "md_name": md_name,
+            "json_name": json_name,
+            "markdown_text": markdown_text,
+            "json_text": json_text,
+        },
+        extra_headers={"Prefer": "return=representation"},
+    )
+    return rows[0] if rows else None
+
+
+def get_user_generations(email: str, limit: int = 25) -> list[dict]:
+    clean_email = email.strip().lower()
+    encoded = urllib.parse.quote(clean_email, safe="")
+    safe_limit = max(1, min(int(limit), 100))
+    return _supabase_request(
+        "GET",
+        f"generations?user_email=eq.{encoded}&select=id,label,md_name,json_name,markdown_text,json_text,created_at&order=created_at.desc&limit={safe_limit}",
+    )
