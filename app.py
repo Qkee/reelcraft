@@ -1,6 +1,9 @@
-﻿import os
+﻿import json
+import os
 import re
 import time
+import urllib.request
+import urllib.parse
 from urllib.parse import parse_qs, urlparse
 from dotenv import load_dotenv
 from google import genai
@@ -112,16 +115,57 @@ def extract_video_id(url_or_id: str) -> str:
     raise ValueError(f"Nem sikerült érvényes YouTube videó ID-t kinyerni ebből: {url_or_id}")
 
 
+def _fetch_youtube_oembed_fallback(video_id: str) -> str:
+    watch_url = f"https://www.youtube.com/watch?v={video_id}"
+    oembed_url = f"https://www.youtube.com/oembed?url={urllib.parse.quote(watch_url, safe='')}&format=json"
+    req = urllib.request.Request(
+        oembed_url,
+        headers={"User-Agent": "Mozilla/5.0"},
+        method="GET",
+    )
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+    title = str(data.get("title", "")).strip()
+    author = str(data.get("author_name", "")).strip()
+    parts = [p for p in [title, f"Csatorna: {author}" if author else ""] if p]
+    return " — ".join(parts)
+
+
 def get_transcript(video_id: str) -> str:
     ytt_api = YouTubeTranscriptApi()
     try:
         transcript = ytt_api.fetch(video_id, languages=["hu", "en", "de", "es", "fr", "pt"])
+        lines = [snippet.text.strip() for snippet in transcript if snippet.text.strip()]
+        joined = " ".join(lines).strip()
+        if joined:
+            return joined
     except Exception:
+        pass
+
+    try:
         transcript_list = ytt_api.list(video_id)
         first_transcript = next(iter(transcript_list))
         transcript = first_transcript.fetch()
-    lines = [snippet.text.strip() for snippet in transcript if snippet.text.strip()]
-    return " ".join(lines)
+        lines = [snippet.text.strip() for snippet in transcript if snippet.text.strip()]
+        joined = " ".join(lines).strip()
+        if joined:
+            return joined
+    except Exception:
+        pass
+
+    fallback_meta = ""
+    try:
+        fallback_meta = _fetch_youtube_oembed_fallback(video_id)
+    except Exception:
+        fallback_meta = ""
+
+    if fallback_meta:
+        raise RuntimeError(
+            f"Could not retrieve a transcript from cloud IP (video found: {fallback_meta}). "
+            "Paste the video transcript or your own notes in manual text."
+        )
+
+    raise RuntimeError("Could not retrieve a transcript from cloud IP.")
 
 
 def _resolve_api_key(override_key: str = "") -> str:
