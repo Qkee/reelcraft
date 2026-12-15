@@ -845,7 +845,7 @@ if _sb_logo_uri:
         f"""
         <div style="margin: 0 0 0.85rem 0;">
             <img src="{_sb_logo_uri}" alt="ReelCraft Logo"
-                 style="display:block;width:100%;max-height:110px;object-fit:contain;border-radius:12px;" />
+                 style="display:block;width:100%;max-height:118px;object-fit:contain;border-radius:16px;box-shadow:0 10px 24px -6px rgba(15, 23, 42, 0.28);" />
         </div>
         """,
         unsafe_allow_html=True,
@@ -1028,14 +1028,7 @@ with top_lang_col:
         st.session_state.ui_lang = chosen_ui
         st.rerun()
 
-_logo_uri = _get_logo_data_uri()
-_hero_logo_html = (
-    f'<img src="{_logo_uri}" alt="ReelCraft Logo" '
-    f'style="display:block;width:auto;max-width:320px;max-height:150px;'
-    f'margin-bottom:0.9rem;border:none;outline:none;border-radius:10px;'
-    f'object-fit:contain;box-shadow:0 6px 18px rgba(0,0,0,0.32);" />'
-    if _logo_uri else ""
-)
+_hero_logo_html = ""
 st.markdown(
     f"""
     <div class="rc-hero">
