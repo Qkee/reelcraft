@@ -23,6 +23,17 @@ from auth import (
     update_user_brand_profile,
     save_generation,
     get_user_generations,
+    admin_list_users,
+    admin_set_user_plan,
+    admin_reset_free_uses,
+    admin_delete_user,
+    admin_list_all_generations,
+    admin_delete_generation,
+    list_promo_codes,
+    create_promo_code,
+    toggle_promo_code,
+    delete_promo_code,
+    redeem_promo_code,
 )
 
 load_dotenv()
@@ -299,6 +310,22 @@ def render_sidebar_card(text: str, accent: str = "indigo") -> None:
         """,
         unsafe_allow_html=True,
     )
+
+
+def is_admin_user(email: str | None) -> bool:
+    if not email:
+        return False
+    clean = email.strip().lower()
+    raw_admins = ""
+    try:
+        if "ADMIN_EMAILS" in st.secrets:
+            raw_admins = str(st.secrets["ADMIN_EMAILS"])
+    except Exception:
+        pass
+    if not raw_admins:
+        raw_admins = os.getenv("ADMIN_EMAILS", "kuknyo.bence@gmail.com")
+    admins = {a.strip().lower() for a in raw_admins.split(",") if a.strip()}
+    return clean in admins
 
 
 def get_valid_pro_codes() -> set[str]:
@@ -596,6 +623,15 @@ if not is_db_configured():
     render_sidebar_card("⚠️ Supabase nincs beállítva a Secrets-ben.", "rose")
 elif current_user:
     render_sidebar_card(f"👤 <b>{current_user['email']}</b>", "indigo")
+    if is_admin_user(current_user["email"]):
+        if "admin_mode" not in st.session_state:
+            st.session_state.admin_mode = False
+        st.session_state.admin_mode = st.sidebar.toggle(
+            "👑 Admin Központ megnyitása",
+            value=st.session_state.admin_mode,
+            key="admin_mode_toggle",
+        )
+
     if st.sidebar.button(t["logout_btn"], use_container_width=True):
         st.session_state.user_email = None
         st.session_state.history = []
@@ -621,7 +657,7 @@ elif current_user:
             key="pro_code_widget",
         ).strip()
         if st.sidebar.button(t["pro_activate_btn"], use_container_width=True):
-            if pro_code_input and pro_code_input in get_valid_pro_codes():
+            if pro_code_input and (redeem_promo_code(pro_code_input) or pro_code_input.upper() in {c.upper() for c in get_valid_pro_codes()}):
                 try:
                     upgrade_user_to_pro(current_user["email"])
                     st.rerun()
@@ -734,6 +770,194 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+if current_user and is_admin_user(current_user["email"]) and st.session_state.get("admin_mode", False):
+    with st.container(border=True):
+        st.markdown("## 👑 ReelCraft Admin Központ")
+        st.caption("Teljes rendszerfelügyelet: felhasználók, előfizetések, kuponkódok és generált csomagok.")
+
+        all_users = admin_list_users(limit=500)
+        all_gens = admin_list_all_generations(limit=150)
+        all_promos = list_promo_codes()
+
+        total_u = len(all_users)
+        pro_u = sum(1 for u in all_users if u.get("plan") == "pro")
+        free_u = total_u - pro_u
+        total_g = len(all_gens)
+
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric("👥 Összes fiók", total_u)
+        k2.metric("🌟 PRO ügyfelek", pro_u)
+        k3.metric("🎁 Free próba fiókok", free_u)
+        k4.metric("📦 Legyártott csomagok", total_g)
+
+        st.markdown("")
+        adm_tab_users, adm_tab_promos, adm_tab_gens = st.tabs([
+            "👥 Felhasználók & Csomagok",
+            "🎟️ Kuponkódok / PRO kulcsok",
+            "🗂️ Összes generált tartalom",
+        ])
+
+        with adm_tab_users:
+            search_q = st.text_input("🔍 Keresés e-mail cím vagy márkaprofil alapján", placeholder="pl. harap6 vagy gmail.com").strip().lower()
+            filtered_users = [
+                u for u in all_users
+                if not search_q
+                or search_q in str(u.get("email", "")).lower()
+                or search_q in str(u.get("brand_profile", "")).lower()
+            ]
+
+            if filtered_users:
+                st.dataframe(
+                    [
+                        {
+                            "E-mail": u.get("email"),
+                            "Csomag": "🌟 PRO" if u.get("plan") == "pro" else "🎁 Free",
+                            "Elhasznált próba": f"{u.get('free_uses', 0)} / {FREE_TRIAL_LIMIT}",
+                            "Márkaprofil": (u.get("brand_profile") or "—")[:60],
+                            "Regisztrált": str(u.get("created_at", ""))[:19].replace("T", " "),
+                        }
+                        for u in filtered_users
+                    ],
+                    use_container_width=True,
+                    hide_index=True,
+                )
+
+                st.markdown("#### 🛠️ Fiók műveletek")
+                user_emails = [u["email"] for u in filtered_users]
+                target_email = st.selectbox("Válassz felhasználót a kezeléshez", options=user_emails, key="adm_target_user")
+                target_obj = next((u for u in filtered_users if u["email"] == target_email), None)
+
+                if target_obj:
+                    c_act1, c_act2, c_act3, c_act4 = st.columns(4)
+                    with c_act1:
+                        if st.button("🌟 PRO-ra emelés", use_container_width=True, key="adm_btn_pro"):
+                            admin_set_user_plan(target_email, "pro")
+                            st.success(f"{target_email} mostantól PRO!")
+                            st.rerun()
+                    with c_act2:
+                        if st.button("⬇️ Vissza Free-re", use_container_width=True, key="adm_btn_free"):
+                            admin_set_user_plan(target_email, "free")
+                            st.info(f"{target_email} visszaállítva Free csomagra.")
+                            st.rerun()
+                    with c_act3:
+                        if st.button("🔄 Próba nullázása (0/2)", use_container_width=True, key="adm_btn_reset"):
+                            admin_reset_free_uses(target_email, 0)
+                            st.success(f"{target_email} próba-számlálója nullázva!")
+                            st.rerun()
+                    with c_act4:
+                        if target_email != current_user["email"]:
+                            if st.button("🗑️ Fiók törlése", use_container_width=True, key="adm_btn_del"):
+                                admin_delete_user(target_email)
+                                st.warning(f"{target_email} törölve.")
+                                st.rerun()
+
+                    with st.expander("🏷️ Ügyfél márkaprofiljának szerkesztése"):
+                        adm_bp = st.text_area(
+                            "Márkaprofil szövege",
+                            value=str(target_obj.get("brand_profile") or ""),
+                            height=90,
+                            key="adm_bp_editor",
+                        )
+                        if st.button("💾 Ügyfél márkaprofiljának mentése", key="adm_bp_save"):
+                            update_user_brand_profile(target_email, adm_bp)
+                            st.success("Márkaprofil frissítve!")
+                            st.rerun()
+            else:
+                st.info("Nincs a keresésnek megfelelő felhasználó.")
+
+        with adm_tab_promos:
+            st.markdown("#### ➕ Új PRO kuponkód létrehozása")
+            pc1, pc2, pc3 = st.columns([2, 2, 1])
+            with pc1:
+                new_code = st.text_input("Kuponkód neve", placeholder="pl. HARAP6VIP vagy VIP2026", key="adm_new_code")
+            with pc2:
+                new_note = st.text_input("Megjegyzés (kinek készült)", placeholder="pl. Gábor büfékocsi", key="adm_new_note")
+            with pc3:
+                new_max = st.number_input("Max beváltás", min_value=1, max_value=10000, value=1, key="adm_new_max")
+
+            if st.button("🎟️ Kuponkód létrehozása", type="primary", key="adm_create_promo"):
+                try:
+                    create_promo_code(new_code, new_note, int(new_max))
+                    st.success(f"Kuponkód létrehozva: {new_code.strip().upper()}")
+                    st.rerun()
+                except Exception as pe:
+                    st.error(f"Hiba: {pe}")
+
+            st.markdown("#### 📋 Meglévő kuponkódok")
+            if all_promos:
+                st.dataframe(
+                    [
+                        {
+                            "Kód": p.get("code"),
+                            "Megjegyzés": p.get("note") or "—",
+                            "Beváltva": f"{p.get('used_count', 0)} / {p.get('max_uses', 1)}",
+                            "Állapot": "✅ Aktív" if p.get("is_active") else "⛔ Inaktív",
+                            "Létrehozva": str(p.get("created_at", ""))[:19].replace("T", " "),
+                        }
+                        for p in all_promos
+                    ],
+                    use_container_width=True,
+                    hide_index=True,
+                )
+                sel_code = st.selectbox("Kuponkód kezelése", options=[p["code"] for p in all_promos], key="adm_sel_promo")
+                sel_p_obj = next((p for p in all_promos if p["code"] == sel_code), None)
+                if sel_p_obj:
+                    pb1, pb2 = st.columns(2)
+                    with pb1:
+                        next_state = not bool(sel_p_obj.get("is_active", True))
+                        btn_lbl = "⛔ Felfüggesztés" if not next_state else "✅ Újraaktiválás"
+                        if st.button(btn_lbl, use_container_width=True, key="adm_toggle_promo"):
+                            toggle_promo_code(sel_code, next_state)
+                            st.rerun()
+                    with pb2:
+                        if st.button("🗑️ Kuponkód törlése", use_container_width=True, key="adm_del_promo"):
+                            delete_promo_code(sel_code)
+                            st.rerun()
+            else:
+                st.info("Még nincs kuponkód az adatbázisban (futtasd le a Supabase SQL-t!).")
+
+        with adm_tab_gens:
+            if all_gens:
+                st.dataframe(
+                    [
+                        {
+                            "Felhasználó": g.get("user_email"),
+                            "Csomag címe": g.get("label"),
+                            "Időpont": str(g.get("created_at", ""))[:19].replace("T", " "),
+                        }
+                        for g in all_gens
+                    ],
+                    use_container_width=True,
+                    hide_index=True,
+                )
+                gen_options = [f"{g.get('user_email')} | {g.get('label')}" for g in all_gens]
+                sel_g_idx = st.selectbox(
+                    "Válassz egy csomagot megtekintésre vagy törlésre",
+                    options=range(len(gen_options)),
+                    format_func=lambda idx: gen_options[idx],
+                    key="adm_sel_gen",
+                )
+                chosen_g = all_gens[sel_g_idx]
+                gb1, gb2 = st.columns(2)
+                with gb1:
+                    st.download_button(
+                        "⬇️ Csomag letöltése (.md)",
+                        data=chosen_g.get("markdown_text", ""),
+                        file_name=chosen_g.get("md_name", "pack.md"),
+                        mime="text/markdown",
+                        use_container_width=True,
+                        key="adm_dl_gen",
+                    )
+                with gb2:
+                    if st.button("🗑️ Előzmény törlése", use_container_width=True, key="adm_del_gen"):
+                        admin_delete_generation(chosen_g["id"])
+                        st.rerun()
+                with st.expander("📄 Teljes generált tartalom előnézete", expanded=True):
+                    st.code(chosen_g.get("markdown_text", ""), language="markdown")
+            else:
+                st.info("Még nincs mentett generálás a rendszerben.")
+    st.stop()
 
 with st.expander(t["guide_title"], expanded=False):
     st.markdown(t["guide_intro"])

@@ -192,3 +192,129 @@ def get_user_generations(email: str, limit: int = 25) -> list[dict]:
         "GET",
         f"generations?user_email=eq.{encoded}&select=id,label,md_name,json_name,markdown_text,json_text,created_at&order=created_at.desc&limit={safe_limit}",
     )
+
+# ======================== ADMIN & PROMO MŰVELETEK ========================
+
+def admin_list_users(limit: int = 500) -> list[dict]:
+    rows = _supabase_request(
+        "GET",
+        f"users?select=email,plan,free_uses,brand_profile,created_at&order=created_at.desc&limit={int(limit)}",
+    )
+    return rows or []
+
+
+def admin_set_user_plan(email: str, plan: str) -> dict | None:
+    clean_email = email.strip().lower()
+    encoded = urllib.parse.quote(clean_email, safe="")
+    rows = _supabase_request(
+        "PATCH",
+        f"users?email=eq.{encoded}",
+        payload={"plan": plan},
+        extra_headers={"Prefer": "return=representation"},
+    )
+    return rows[0] if rows else None
+
+
+def admin_reset_free_uses(email: str, new_count: int = 0) -> dict | None:
+    clean_email = email.strip().lower()
+    encoded = urllib.parse.quote(clean_email, safe="")
+    rows = _supabase_request(
+        "PATCH",
+        f"users?email=eq.{encoded}",
+        payload={"free_uses": int(new_count)},
+        extra_headers={"Prefer": "return=representation"},
+    )
+    return rows[0] if rows else None
+
+
+def admin_delete_user(email: str) -> None:
+    clean_email = email.strip().lower()
+    encoded = urllib.parse.quote(clean_email, safe="")
+    _supabase_request("DELETE", f"generations?user_email=eq.{encoded}")
+    _supabase_request("DELETE", f"users?email=eq.{encoded}")
+
+
+def admin_list_all_generations(limit: int = 100) -> list[dict]:
+    rows = _supabase_request(
+        "GET",
+        f"generations?select=id,user_email,label,md_name,json_name,markdown_text,json_text,created_at&order=created_at.desc&limit={int(limit)}",
+    )
+    return rows or []
+
+
+def admin_delete_generation(gen_id: str) -> None:
+    encoded = urllib.parse.quote(str(gen_id), safe="")
+    _supabase_request("DELETE", f"generations?id=eq.{encoded}")
+
+
+def list_promo_codes() -> list[dict]:
+    try:
+        rows = _supabase_request(
+            "GET",
+            "promo_codes?select=code,note,max_uses,used_count,is_active,created_at&order=created_at.desc",
+        )
+        return rows or []
+    except Exception:
+        return []
+
+
+def create_promo_code(code: str, note: str = "", max_uses: int = 1) -> dict | None:
+    clean_code = code.strip().upper()
+    if not clean_code:
+        raise ValueError("A kuponkód nem lehet üres.")
+    rows = _supabase_request(
+        "POST",
+        "promo_codes",
+        payload={
+            "code": clean_code,
+            "note": note.strip(),
+            "max_uses": int(max_uses),
+            "used_count": 0,
+            "is_active": True,
+        },
+        extra_headers={"Prefer": "return=representation"},
+    )
+    return rows[0] if rows else None
+
+
+def toggle_promo_code(code: str, is_active: bool) -> None:
+    encoded = urllib.parse.quote(code.strip().upper(), safe="")
+    _supabase_request(
+        "PATCH",
+        f"promo_codes?code=eq.{encoded}",
+        payload={"is_active": bool(is_active)},
+    )
+
+
+def delete_promo_code(code: str) -> None:
+    encoded = urllib.parse.quote(code.strip().upper(), safe="")
+    _supabase_request("DELETE", f"promo_codes?code=eq.{encoded}")
+
+
+def redeem_promo_code(code: str) -> bool:
+    clean_code = code.strip().upper()
+    if not clean_code:
+        return False
+    try:
+        encoded = urllib.parse.quote(clean_code, safe="")
+        rows = _supabase_request(
+            "GET",
+            f"promo_codes?code=eq.{encoded}&select=code,max_uses,used_count,is_active&limit=1",
+        )
+        if not rows:
+            return False
+        rec = rows[0]
+        if not rec.get("is_active", False):
+            return False
+        used = int(rec.get("used_count", 0))
+        max_u = int(rec.get("max_uses", 1))
+        if used >= max_u:
+            return False
+        _supabase_request(
+            "PATCH",
+            f"promo_codes?code=eq.{encoded}",
+            payload={"used_count": used + 1},
+        )
+        return True
+    except Exception:
+        return False
