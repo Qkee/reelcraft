@@ -37,6 +37,7 @@ class SocialOutputs(BaseModel):
     youtube_shorts_pack: str = Field(description="Rövid videós címötletek és tömör leírás hashtagekkel")
     linkedin_post: str = Field(description="Szakmai, strukturált LinkedIn poszt releváns hashtagekkel")
     facebook_post: str = Field(description="Közvetlen, sztorizós vagy közösségépítő Facebook poszt beszélgetésindító kérdéssel, mértékletes hashtagekkel")
+    ai_video_prompts: list[str] = Field(description="3-5 konkrét, angol nyelvű AI videógenerátor prompt (kamera mozgás, fényelés, téma, jelenet) a vágási tippek és a szkript alapján")
     x_thread: list[str] = Field(description="3-5 rövid, ütős bejegyzésből álló X/Twitter szál")
     newsletter_draft: str = Field(description="Rövid, értékadó hírlevél-vázlat tárgysorral és fő tanulságokkal")
 
@@ -139,7 +140,7 @@ def save_outputs(source_id: str, tone_slug: str, lang_slug: str, result: SocialO
         f"## TikTok / Reels Szkript\n{result.short_video_script}\n\n"
         f"## Vágási / vizuális tippek\n{cues_md}\n\n"
         f"## Rövid videós cím és leírás\n{result.youtube_shorts_pack}\n\n"
-        f"## LinkedIn Poszt\n{result.linkedin_post}\n\n"        f"## Facebook Poszt\n{result.facebook_post}\n\n"
+        f"## LinkedIn Poszt\n{result.linkedin_post}\n\n"        f"## Facebook Poszt\n{result.facebook_post}\n\n"        f"## AI Videópromptok\n" + "\n".join(f"- {p}" for p in result.ai_video_prompts) + "\n\n"
         f"## X Thread\n{thread_md}\n\n"
         f"## Hírlevél-vázlat\n{result.newsletter_draft}\n"
     )
