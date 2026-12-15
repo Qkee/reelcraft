@@ -609,7 +609,6 @@ st.set_page_config(page_title=t["page_title"], page_icon="🎬", layout="wide")
 
 _hero_html_body = textwrap.dedent(f"""
 <div class="rc-hero">
-{_hero_logo_html}
 <h1 class="rc-hero-title">{t["hero_title"]}</h1>
 <p class="rc-hero-sub">{t["hero_sub"]}</p>
 <div class="rc-metric-row">
