@@ -71,7 +71,7 @@ UI_LANG_MAP = {
 UI_TEXTS = {
     "hu": {
         "page_title": "ReelCraft – Creator Pack Studio",
-        "kicker": "⚡ <img src="{_get_logo_data_uri()}" style="width:22px;height:22px;border-radius:6px;vertical-align:middle;margin-right:6px;object-fit:cover;" />REELCRAFT CREATOR PACK STUDIO",
+        "kicker": "⚡ REELCRAFT CREATOR PACK STUDIO",
         "hero_title": "🎬 Egy videóból komplett tartalomcsomag – percek alatt",
         "hero_sub": "Alakíts át YouTube-leiratot, cikket vagy nyers jegyzetet rövid videós szkriptekké, 3 A/B nyitóhoroggá, formázott Facebook- és LinkedIn-posztokká, AI videópromptokká, X-szállá és hírlevél-vázlattá.",
         "m1_val": "7 formátum",
@@ -162,7 +162,7 @@ UI_TEXTS = {
     },
     "en": {
         "page_title": "ReelCraft – Creator Pack Studio",
-        "kicker": "⚡ <img src="{_get_logo_data_uri()}" style="width:22px;height:22px;border-radius:6px;vertical-align:middle;margin-right:6px;object-fit:cover;" />REELCRAFT CREATOR PACK STUDIO",
+        "kicker": "⚡ REELCRAFT CREATOR PACK STUDIO",
         "hero_title": "🎬 Turn one video into a full content pack – in minutes",
         "hero_sub": "Transform a YouTube transcript, article, or rough notes into short-form video scripts, 3 A/B hooks, Unicode-formatted Facebook & LinkedIn posts, AI video prompts, X threads, and newsletter drafts.",
         "m1_val": "7 formats",
@@ -451,11 +451,12 @@ t = UI_TEXTS.get(st.session_state.ui_lang, UI_TEXTS["hu"])
 st.set_page_config(page_title=t["page_title"], page_icon="🎬", layout="wide")
 
 
+
 _logo_uri = _get_logo_data_uri()
 if _logo_uri:
     st.markdown(
         f"""
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:0.75rem;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:0.85rem;">
             <img src="{_logo_uri}" alt="ReelCraft Logo"
                  style="width:52px;height:52px;object-fit:cover;border-radius:14px;box-shadow:0 8px 20px rgba(79,70,229,0.25);" />
             <div>
