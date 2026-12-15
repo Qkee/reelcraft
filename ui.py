@@ -760,12 +760,12 @@ elif current_user:
     with st.sidebar.expander(t['brand_title'], expanded=False):
         saved_brand = str(current_user.get("brand_profile") or "")
         bp_parsed = _parse_brand_profile(saved_brand)
-        bp_name = st.sidebar.text_input(t.get("bp_name_lbl", "Márka / Cégnév"), value=bp_parsed["name"], placeholder=t.get("bp_name_ph", "Pl.: ReelCraft"), key="bp_name_w")
-        bp_desc = st.sidebar.text_area(t.get("bp_desc_lbl", "Rövid leírás / Profil"), value=bp_parsed["desc"], height=68, placeholder=t.get("bp_desc_ph", "Rövid háttérleírás"), key="bp_desc_w")
-        bp_addr = st.sidebar.text_input(t.get("bp_addr_lbl", "Cím / Helyszín (opcionális)"), value=bp_parsed["address"], placeholder=t.get("bp_addr_ph", ""), key="bp_addr_w")
-        bp_phone = st.sidebar.text_input(t.get("bp_phone_lbl", "Telefonszám (opcionális)"), value=bp_parsed["phone"], placeholder=t.get("bp_phone_ph", ""), key="bp_phone_w")
-        bp_contact = st.sidebar.text_input(t.get("bp_contact_lbl", "E-mail / Weboldal (opcionális)"), value=bp_parsed["contact"], placeholder=t.get("bp_contact_ph", ""), key="bp_contact_w")
-        bp_extra = st.sidebar.text_area(t.get("bp_extra_lbl", "Egyéb / Stílus, nyitvatartás (opcionális)"), value=bp_parsed["extra"], height=68, placeholder=t.get("bp_extra_ph", ""), key="bp_extra_w")
+        bp_name = st.text_input(t.get("bp_name_lbl", "Márka / Cégnév"), value=bp_parsed["name"], placeholder=t.get("bp_name_ph", "Pl.: ReelCraft"), key="bp_name_w")
+        bp_desc = st.text_area(t.get("bp_desc_lbl", "Rövid leírás / Profil"), value=bp_parsed["desc"], height=68, placeholder=t.get("bp_desc_ph", "Rövid háttérleírás"), key="bp_desc_w")
+        bp_addr = st.text_input(t.get("bp_addr_lbl", "Cím / Helyszín (opcionális)"), value=bp_parsed["address"], placeholder=t.get("bp_addr_ph", ""), key="bp_addr_w")
+        bp_phone = st.text_input(t.get("bp_phone_lbl", "Telefonszám (opcionális)"), value=bp_parsed["phone"], placeholder=t.get("bp_phone_ph", ""), key="bp_phone_w")
+        bp_contact = st.text_input(t.get("bp_contact_lbl", "E-mail / Weboldal (opcionális)"), value=bp_parsed["contact"], placeholder=t.get("bp_contact_ph", ""), key="bp_contact_w")
+        bp_extra = st.text_area(t.get("bp_extra_lbl", "Egyéb / Stílus, nyitvatartás (opcionális)"), value=bp_parsed["extra"], height=68, placeholder=t.get("bp_extra_ph", ""), key="bp_extra_w")
         brand_input = _format_brand_profile({
             "name": bp_name,
             "desc": bp_desc,
@@ -774,14 +774,14 @@ elif current_user:
             "contact": bp_contact,
             "extra": bp_extra,
         })
-        if st.sidebar.button(t["brand_save_btn"], use_container_width=True):
+        if st.button(t["brand_save_btn"], use_container_width=True):
             try:
                 update_user_brand_profile(current_user["email"], brand_input)
-                st.sidebar.success(t["brand_saved"])
+                st.success(t["brand_saved"])
                 st.rerun()
             except Exception as bp_err:
                 render_sidebar_card(f"⚠️ {bp_err}", "rose")
-    st.sidebar.divider()
+    st.divider()
     with st.sidebar.expander(t['api_box_title'], expanded=False):
         is_pro_account = current_user.get("plan") == "pro"
         used_count = int(current_user.get("free_uses", 0))
@@ -790,13 +790,13 @@ elif current_user:
             render_sidebar_card(t["pro_active"], "emerald")
         else:
             render_sidebar_card(t["free_status"].format(used=used_count, limit=FREE_TRIAL_LIMIT), "indigo")
-            pro_code_input = st.sidebar.text_input(
+            pro_code_input = st.text_input(
                 t["pro_code_label"],
                 type="password",
                 placeholder=t["pro_code_placeholder"],
                 key="pro_code_widget",
             ).strip()
-            if st.sidebar.button(t["pro_activate_btn"], use_container_width=True):
+            if st.button(t["pro_activate_btn"], use_container_width=True):
                 if pro_code_input and (redeem_promo_code(pro_code_input) or pro_code_input.upper() in {c.upper() for c in get_valid_pro_codes()}):
                     try:
                         upgrade_user_to_pro(current_user["email"])
@@ -806,50 +806,50 @@ elif current_user:
                 else:
                     render_sidebar_card(t["pro_invalid"], "rose")
 
-    st.sidebar.divider()
+    st.divider()
     with st.sidebar.expander(t['hist_title'], expanded=False):
         if st.session_state.history:
             labels = [item["label"] for item in st.session_state.history]
-            selected_idx = st.sidebar.selectbox(
+            selected_idx = st.selectbox(
                 t["hist_select"],
                 options=range(len(labels)),
                 format_func=lambda idx: labels[idx],
             )
-            if st.sidebar.button(t["hist_load_btn"], use_container_width=True):
+            if st.button(t["hist_load_btn"], use_container_width=True):
                 st.session_state.active_item = st.session_state.history[selected_idx]
                 st.rerun()
 
             chosen_hist_item = st.session_state.history[selected_idx]
-            with st.sidebar.expander("✏️ Átnevezés / Törlés", expanded=False):
-                renamed_val = st.text_input(
-                    "Új elnevezés",
-                    value=chosen_hist_item["label"],
-                    key=f"hist_rename_input_{selected_idx}",
-                )
-                hc1, hc2 = st.columns(2)
-                with hc1:
-                    if st.button("💾 Mentés", use_container_width=True, key=f"hist_rename_save_{selected_idx}"):
-                        try:
-                            if current_user and chosen_hist_item.get("md_name"):
-                                rename_user_generation(current_user["email"], chosen_hist_item["md_name"], renamed_val)
-                            st.session_state.history[selected_idx]["label"] = renamed_val.strip()
-                            if st.session_state.active_item and st.session_state.active_item.get("md_name") == chosen_hist_item.get("md_name"):
-                                st.session_state.active_item["label"] = renamed_val.strip()
-                            st.rerun()
-                        except Exception as r_err:
-                            render_sidebar_card(f"⚠️ {r_err}", "rose")
-                with hc2:
-                    if st.button("🗑️ Törlés", use_container_width=True, key=f"hist_del_btn_{selected_idx}"):
-                        try:
-                            if current_user and chosen_hist_item.get("md_name"):
-                                delete_user_generation(current_user["email"], chosen_hist_item["md_name"])
-                            removed_md = chosen_hist_item.get("md_name")
-                            st.session_state.history.pop(selected_idx)
-                            if st.session_state.active_item and st.session_state.active_item.get("md_name") == removed_md:
-                                st.session_state.active_item = st.session_state.history[0] if st.session_state.history else None
-                            st.rerun()
-                        except Exception as d_err:
-                            render_sidebar_card(f"⚠️ {d_err}", "rose")
+            st.caption("✏️ Átnevezés / Törlés")
+            renamed_val = st.text_input(
+                "Új elnevezés",
+                value=chosen_hist_item["label"],
+                key=f"hist_rename_input_{selected_idx}",
+            )
+            hc1, hc2 = st.columns(2)
+            with hc1:
+                if st.button("💾 Mentés", use_container_width=True, key=f"hist_rename_save_{selected_idx}"):
+                    try:
+                        if current_user and chosen_hist_item.get("md_name"):
+                            rename_user_generation(current_user["email"], chosen_hist_item["md_name"], renamed_val)
+                        st.session_state.history[selected_idx]["label"] = renamed_val.strip()
+                        if st.session_state.active_item and st.session_state.active_item.get("md_name") == chosen_hist_item.get("md_name"):
+                            st.session_state.active_item["label"] = renamed_val.strip()
+                        st.rerun()
+                    except Exception as r_err:
+                        render_sidebar_card(f"⚠️ {r_err}", "rose")
+            with hc2:
+                if st.button("🗑️ Törlés", use_container_width=True, key=f"hist_del_btn_{selected_idx}"):
+                    try:
+                        if current_user and chosen_hist_item.get("md_name"):
+                            delete_user_generation(current_user["email"], chosen_hist_item["md_name"])
+                        removed_md = chosen_hist_item.get("md_name")
+                        st.session_state.history.pop(selected_idx)
+                        if st.session_state.active_item and st.session_state.active_item.get("md_name") == removed_md:
+                            st.session_state.active_item = st.session_state.history[0] if st.session_state.history else None
+                        st.rerun()
+                    except Exception as d_err:
+                        render_sidebar_card(f"⚠️ {d_err}", "rose")
         else:
             render_sidebar_card(t["hist_empty"], "indigo")
 
