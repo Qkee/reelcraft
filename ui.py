@@ -1,4 +1,4 @@
-﻿import hashlib
+import hashlib
 import hmac
 import json
 import os
@@ -794,9 +794,12 @@ with top_lang_col:
         st.session_state.ui_lang = chosen_ui
         st.rerun()
 
+_logo_uri = _get_logo_data_uri()
+_hero_logo_html = (f'<div style="display:flex;align-items:center;gap:12px;margin-bottom:0.85rem;">'f'<img src="{_logo_uri}" alt="ReelCraft Logo" style="width:48px;height:48px;border-radius:12px;object-fit:cover;border:1px solid rgba(255,255,255,0.22);box-shadow:0 8px 20px rgba(0,0,0,0.32);" />'f'<div style="line-height:1.15;"><div style="font-weight:800;font-size:1.05rem;letter-spacing:-0.01em;">ReelCraft</div><div style="font-size:0.72rem;opacity:0.8;letter-spacing:0.06em;">AI CREATOR STUDIO</div></div></div>' if _logo_uri else "")
 st.markdown(
     f"""
     <div class="rc-hero">
+            {_hero_logo_html}
         <div class="rc-kicker">{t["kicker"]}</div>
         <h1 class="rc-hero-title">{t["hero_title"]}</h1>
         <p class="rc-hero-sub">{t["hero_sub"]}</p>
