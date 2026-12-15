@@ -1,6 +1,5 @@
 ﻿import json
 from datetime import datetime
-from pathlib import Path
 import streamlit as st
 from dotenv import load_dotenv
 from app import (
@@ -22,33 +21,39 @@ PRESET_MAP = {
     "podcast_clip": ("Podcast / interjú kivonat", "Beszélgetős, emberközeli, kiemelve a legütősebb gondolatokat és idézeteket."),
 }
 
-st.set_page_config(page_title="ReelCraft", page_icon="🎬", layout="wide")
+st.set_page_config(page_title="ReelCraft – Creator Pack", page_icon="🎬", layout="wide")
 st.title("🎬 ReelCraft – AI tartalom-újrageneráló")
-st.caption("YouTube-videó leiratából vagy saját szövegből rövid videós szkriptek, LinkedIn-poszt, X-szál és hírlevél.")
+st.caption("Egyetlen videóból vagy szövegből kész TikTok/Reels szkript, Shorts leírás, LinkedIn-poszt, X-szál és hírlevél.")
 
 if "history" not in st.session_state:
     st.session_state.history = []
+if "active_item" not in st.session_state:
+    st.session_state.active_item = None
 
+# --- OLDALSÁV: MUNKAMENET ELŐZMÉNYEK ÉS BYOK STÁTUSZ ---
 st.sidebar.header("🗂️ Munkamenet előzményei")
 if st.session_state.history:
     labels = [item["label"] for item in st.session_state.history]
     selected_idx = st.sidebar.selectbox(
-        "Válassz egy mostani generálást",
+        "Korábbi generálás betöltése",
         options=range(len(labels)),
         format_func=lambda idx: labels[idx],
     )
-    chosen = st.session_state.history[selected_idx]
-    with st.sidebar.expander("Előnézet megnyitása", expanded=False):
-        st.markdown(chosen["markdown"])
+    if st.sidebar.button("Kiválasztott betöltése", use_container_width=True):
+        st.session_state.active_item = st.session_state.history[selected_idx]
 else:
     st.sidebar.info("A jelenlegi munkamenetben még nem történt generálás.")
 
+st.sidebar.divider()
+st.sidebar.subheader("🔑 API & Csomag mód")
+
+# --- FŐ BEMENTI FELÜLET ---
 url_input = st.text_input(
     "YouTube videó URL vagy ID",
     placeholder="https://www.youtube.com/watch?v=...",
 )
 
-col1, col2 = st.columns(2)
+col1, col2, col3 = st.columns(3)
 with col1:
     tone_key = st.selectbox(
         "Hangnem",
@@ -63,39 +68,44 @@ with col2:
         index=0,
         format_func=lambda k: f"{LANG_MAP[k][1].capitalize()} ({LANG_MAP[k][0]})",
     )
-
-preset_key = st.selectbox(
-    "Célközönség / sablon előbeállítás",
-    options=list(PRESET_MAP.keys()),
-    index=0,
-    format_func=lambda k: PRESET_MAP[k][0],
-)
+with col3:
+    preset_key = st.selectbox(
+        "Célközönség sablon",
+        options=list(PRESET_MAP.keys()),
+        index=0,
+        format_func=lambda k: PRESET_MAP[k][0],
+    )
 
 custom_note = st.text_input(
-    "Opcionális célközönség vagy extra instrukció",
+    "Célközönség / extra instrukció (szerkeszthető)",
     value=PRESET_MAP[preset_key][1],
     placeholder="Pl.: gyakorlatias, mérnöki szemmel, vagy kezdő tartalomkészítőknek",
 )
 
-with st.expander("⚙️ Haladó beállítások (kézi szöveg / saját Gemini API kulcs)", expanded=False):
+with st.expander("⚙️ Haladó beállítások (kézi szöveg / saját Gemini API kulcs – BYOK)", expanded=False):
     manual_text = st.text_area(
-        "Kézi leirat vagy forrásszöveg (ha nincs YouTube felirat, ezt használja)",
+        "Kézi leirat vagy forrásszöveg (ha nincs YouTube felirat, vagy saját cikket/jegyzetet dolgoznál fel)",
         height=140,
-        placeholder="Másold be ide a videó átiratát vagy jegyzeteit...",
+        placeholder="Másold be ide a videó átiratát, cikkét vagy jegyzeteit...",
     )
     custom_api_key = st.text_input(
-        "Saját Gemini API kulcs (opcionális – ha üres, a környezeti / .env kulcsot használja)",
+        "Saját Gemini API kulcs (BYOK – ha üres, a szerver alapértelmezett kulcsát használja)",
         type="password",
     )
 
-if st.button("Generálás indítása", type="primary"):
+if custom_api_key.strip():
+    st.sidebar.success("BYOK mód aktív (Saját API kulcs)")
+else:
+    st.sidebar.caption("Alapértelmezett szerverkulcs aktív. Saját kulcsot a Haladó beállításoknál adhatsz meg.")
+
+if st.button("🚀 Creator Pack generálása", type="primary"):
     has_manual = bool(manual_text.strip())
     has_url = bool(url_input.strip())
     if not has_manual and not has_url:
         st.warning("Add meg a YouTube-videó URL-jét, vagy illessz be kézi forrásszöveget.")
     else:
         try:
-            with st.spinner("Forrás feldolgozása és tartalom generálása..."):
+            with st.spinner("Forrás elemzése és teljes Creator Pack felépítése..."):
                 if has_manual:
                     source_id = extract_video_id(url_input) if has_url else "manual_input"
                     transcript = manual_text.strip()
@@ -120,64 +130,85 @@ if st.button("Generálás indítása", type="primary"):
                 json_text = json.dumps(result.model_dump(), ensure_ascii=False, indent=2)
 
                 stamp_short = datetime.now().strftime("%H:%M:%S")
-                st.session_state.history.insert(
-                    0,
-                    {
-                        "label": f"{source_id} ({tone_slug}, {lang_slug}) – {stamp_short}",
-                        "markdown": md_text,
-                        "json": json_text,
-                        "md_name": md_path.name,
-                        "json_name": json_path.name,
-                        "result": result,
-                    },
-                )
-
-            st.success("Kész! A tartalomcsomag legenerálva és letölthető.")
-
-            dl1, dl2 = st.columns(2)
-            with dl1:
-                st.download_button(
-                    label="⬇️ Markdown letöltése (.md)",
-                    data=md_text,
-                    file_name=md_path.name,
-                    mime="text/markdown",
-                )
-            with dl2:
-                st.download_button(
-                    label="⬇️ JSON letöltése (.json)",
-                    data=json_text,
-                    file_name=json_path.name,
-                    mime="application/json",
-                )
-
-            st.divider()
-            st.subheader("TikTok / Reels Hook")
-            st.code(result.short_video_hook, language="text")
-
-            st.subheader("TikTok / Reels Szkript")
-            st.code(result.short_video_script, language="text")
-
-            st.subheader("Vágási / vizuális tippek")
-            cues_text = "\n".join(f"• {cue}" for cue in result.visual_cues)
-            st.code(cues_text, language="text")
-
-            st.subheader("Rövid videós cím és leírás")
-            st.code(result.youtube_shorts_pack, language="text")
-
-            st.subheader("LinkedIn Poszt")
-            st.code(result.linkedin_post, language="text")
-
-            st.subheader("X Thread")
-            thread_text = "\n\n".join(f"{i + 1}. {item}" for i, item in enumerate(result.x_thread))
-            st.code(thread_text, language="text")
-
-            st.subheader("Hírlevél-vázlat")
-            st.code(result.newsletter_draft, language="text")
+                new_item = {
+                    "label": f"{source_id} ({tone_slug}, {lang_slug}) – {stamp_short}",
+                    "markdown": md_text,
+                    "json": json_text,
+                    "md_name": md_path.name,
+                    "json_name": json_path.name,
+                    "result": result,
+                }
+                st.session_state.history.insert(0, new_item)
+                st.session_state.active_item = new_item
 
         except ValueError as ve:
             st.warning(f"Bemeneti hiba: {ve}")
         except Exception as exc:
             st.error(
                 f"Nem sikerült feldolgozni a kérést ({exc}). "
-                "Ellenőrizd a videó feliratát (vagy adj meg kézi szöveget), és ellenőrizd a Gemini API-kulcsot."
+                "Tipp: ha a videónak nincs nyilvános felirata, másold be a szöveget a Haladó beállításoknál!"
             )
+
+# --- EREDMÉNYEK MEGJELENÍTÉSE (SESSION STATE-BŐL, HOGY LETÖLTÉSKOR SE TŰNJÖN EL) ---
+active = st.session_state.active_item
+if active:
+    res = active["result"]
+    st.divider()
+    st.success(f"Aktív csomag: **{active['label']}**")
+
+    dl1, dl2 = st.columns(2)
+    with dl1:
+        st.download_button(
+            label="⬇️ Teljes csomag letöltése (.md)",
+            data=active["markdown"],
+            file_name=active["md_name"],
+            mime="text/markdown",
+            use_container_width=True,
+        )
+    with dl2:
+        st.download_button(
+            label="⬇️ Strukturált adat letöltése (.json)",
+            data=active["json"],
+            file_name=active["json_name"],
+            mime="application/json",
+            use_container_width=True,
+        )
+
+    tab_all, tab_tiktok, tab_shorts, tab_linkedin, tab_x, tab_news = st.tabs([
+        "📦 Teljes csomag egyben",
+        "🎵 TikTok / Reels",
+        "▶️ YouTube Shorts",
+        "💼 LinkedIn",
+        "🧵 X Thread",
+        "📧 Hírlevél",
+    ])
+
+    with tab_all:
+        st.caption("Kattints a jobb felső sarokban lévő másolás ikonra, és illeszd be Notionbe vagy Google Docsba.")
+        st.code(active["markdown"], language="markdown")
+
+    with tab_tiktok:
+        st.subheader("Hook (első 3 másodperc)")
+        st.code(res.short_video_hook, language="text")
+        st.subheader("Szkript (30–45 mp)")
+        st.code(res.short_video_script, language="text")
+        st.subheader("Vágási / vizuális tippek")
+        cues_text = "\n".join(f"• {cue}" for cue in res.visual_cues)
+        st.code(cues_text, language="text")
+
+    with tab_shorts:
+        st.subheader("Shorts címötletek és leírás")
+        st.code(res.youtube_shorts_pack, language="text")
+
+    with tab_linkedin:
+        st.subheader("LinkedIn Poszt")
+        st.code(res.linkedin_post, language="text")
+
+    with tab_x:
+        st.subheader("X / Twitter Szál")
+        thread_text = "\n\n".join(f"{i + 1}. {item}" for i, item in enumerate(res.x_thread))
+        st.code(thread_text, language="text")
+
+    with tab_news:
+        st.subheader("Hírlevél-vázlat")
+        st.code(res.newsletter_draft, language="text")
