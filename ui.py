@@ -863,6 +863,118 @@ st.markdown(
 
 
 
+
+# --- Bal oldali menüsáv (Logo, Felhasználói fiók, Nyelv) ---
+with st.sidebar:
+    _sb_logo_uri = _get_logo_data_uri()
+    if _sb_logo_uri:
+        st.markdown(
+            f"""
+            <div style="margin: 0 0 1rem 0;">
+                <img src="{_sb_logo_uri}" alt="ReelCraft Logo"
+                     style="display:block;width:100%;max-height:118px;object-fit:contain;
+                            border-radius:16px;box-shadow:0 10px 24px -6px rgba(15, 23, 42, 0.28);" />
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    st.markdown(f"### {t['auth_title']}")
+
+    _sb_user = None
+    if st.session_state.get("user_email") and is_db_configured():
+        try:
+            _sb_user = get_user_by_email(st.session_state.user_email)
+        except Exception:
+            _sb_user = None
+
+    if st.session_state.get("user_email"):
+        render_sidebar_card(f"👤 {st.session_state.user_email}", "indigo", container=st.sidebar)
+
+        if _sb_user:
+            _plan = (_sb_user.get("plan") or "free").lower()
+            if _plan == "pro":
+                render_sidebar_card("⭐ Pro előfizetés aktív", "emerald", container=st.sidebar)
+            else:
+                _used = int(_sb_user.get("free_uses") or 0)
+                _left = max(0, FREE_TRIAL_LIMIT - _used)
+                render_sidebar_card(
+                    f"Free csomag · {_left}/{FREE_TRIAL_LIMIT} ingyenes próba maradt",
+                    "indigo",
+                    container=st.sidebar,
+                )
+
+            if is_admin_user(_sb_user.get("email")):
+                st.toggle("👑 Admin Központ megnyitása", key="admin_mode")
+
+            if _plan != "pro":
+                with st.expander("🎟️ Pro kód aktiválása", expanded=False):
+                    _promo_in = st.text_input("Kuponkód", key="sb_promo_code", placeholder="pl. PRO2026")
+                    if st.button("Kód beváltása", key="sb_redeem_btn", use_container_width=True):
+                        if _promo_in.strip():
+                            _ok_p, _msg_p = redeem_promo_code(st.session_state.user_email, _promo_in.strip())
+                            if _ok_p:
+                                st.success(_msg_p)
+                                st.rerun()
+                            else:
+                                st.error(_msg_p)
+
+        if st.button(t["logout_btn"], key="sb_logout_btn", use_container_width=True):
+            st.session_state.user_email = None
+            st.session_state.admin_mode = False
+            if "rc_sess" in st.query_params:
+                del st.query_params["rc_sess"]
+            st.rerun()
+    else:
+        _tab_in, _tab_reg = st.tabs([t["tab_login"], t["tab_register"]])
+        with _tab_in:
+            _in_email = st.text_input(t["email_label"], key="sb_login_email")
+            _in_pass = st.text_input(t["pass_label"], type="password", key="sb_login_pass")
+            if st.button(t["login_btn"], key="sb_login_btn", use_container_width=True):
+                if not is_db_configured():
+                    st.error("Adatbázis nincs konfigurálva.")
+                else:
+                    _ok, _msg, _u = login_user(_in_email.strip(), _in_pass)
+                    if _ok:
+                        _clean_em = (_u.get("email") if isinstance(_u, dict) else _in_email).strip().lower()
+                        st.session_state.user_email = _clean_em
+                        st.query_params["rc_sess"] = _make_session_token(_clean_em)
+                        st.rerun()
+                    else:
+                        st.error(_msg)
+
+        with _tab_reg:
+            _reg_email = st.text_input(t["email_label"], key="sb_reg_email")
+            _reg_pass = st.text_input(t["pass_label"], type="password", key="sb_reg_pass")
+            if st.button(t["reg_btn"], key="sb_reg_btn", use_container_width=True):
+                if not is_db_configured():
+                    st.error("Adatbázis nincs konfigurálva.")
+                else:
+                    _ok, _msg, _u = register_user(_reg_email.strip(), _reg_pass)
+                    if _ok:
+                        _clean_em = (_u.get("email") if isinstance(_u, dict) else _reg_email).strip().lower()
+                        st.session_state.user_email = _clean_em
+                        st.query_params["rc_sess"] = _make_session_token(_clean_em)
+                        st.rerun()
+                    else:
+                        st.error(_msg)
+
+    st.divider()
+    _lang_keys = list(UI_LANG_MAP.keys())
+    _cur_lang = st.session_state.get("ui_lang", "hu")
+    if _cur_lang not in _lang_keys:
+        _cur_lang = "hu"
+    _sel_lang = st.selectbox(
+        t["ui_lang_label"],
+        options=_lang_keys,
+        index=_lang_keys.index(_cur_lang),
+        format_func=lambda k: f"{UI_LANG_MAP[k][0]} {UI_LANG_MAP[k][1]}",
+        key="sb_ui_lang_select",
+    )
+    if _sel_lang != st.session_state.get("ui_lang"):
+        st.session_state.ui_lang = _sel_lang
+        st.rerun()
+
 _hero_html_body = textwrap.dedent(f"""
 <div class="rc-hero">
 <h1 class="rc-hero-title">{t["hero_title"]}</h1>
