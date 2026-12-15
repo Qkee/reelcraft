@@ -1,5 +1,7 @@
-﻿import os
+﻿import hashlib
+import hmac
 import json
+import os
 from datetime import datetime
 import streamlit as st
 from dotenv import load_dotenv
@@ -218,6 +220,33 @@ SAMPLE_TRANSCRIPT = (
 )
 
 
+def _get_session_secret() -> str:
+    try:
+        if "SESSION_SIGNING_SECRET" in st.secrets:
+            return str(st.secrets["SESSION_SIGNING_SECRET"]).strip()
+        if "SUPABASE_KEY" in st.secrets:
+            return str(st.secrets["SUPABASE_KEY"]).strip()
+    except Exception:
+        pass
+    return os.getenv("SESSION_SIGNING_SECRET") or os.getenv("SUPABASE_KEY") or "reelcraft-local-dev-secret"
+
+
+def _make_session_token(email: str) -> str:
+    clean = email.strip().lower()
+    sig = hmac.new(_get_session_secret().encode("utf-8"), clean.encode("utf-8"), hashlib.sha256).hexdigest()[:24]
+    return f"{clean}|{sig}"
+
+
+def _parse_session_token(token: str) -> str | None:
+    if not token or "|" not in token:
+        return None
+    email_part, sig_part = token.rsplit("|", 1)
+    expected = hmac.new(_get_session_secret().encode("utf-8"), email_part.encode("utf-8"), hashlib.sha256).hexdigest()[:24]
+    if hmac.compare_digest(sig_part, expected):
+        return email_part.strip().lower()
+    return None
+
+
 def render_sidebar_card(text: str, accent: str = "indigo") -> None:
     borders = {
         "indigo": ("rgba(30, 41, 59, 0.92)", "rgba(167, 139, 250, 0.35)"),
@@ -282,6 +311,11 @@ if "manual_text_value" not in st.session_state:
     st.session_state.manual_text_value = ""
 if "user_email" not in st.session_state:
     st.session_state.user_email = None
+
+if not st.session_state.user_email:
+    restored_email = _parse_session_token(str(st.query_params.get("rc_sess", "")))
+    if restored_email:
+        st.session_state.user_email = restored_email
 
 t = UI_TEXTS.get(st.session_state.ui_lang, UI_TEXTS["hu"])
 
@@ -444,7 +478,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# --- OLDALSÁV: FELHASZNÁLÓI FIÓK, CSOMAG ÉS ELŐZMÉNYEK ---
 st.sidebar.markdown(f"### {t['auth_title']}")
 
 current_user = None
@@ -462,6 +495,8 @@ elif current_user:
         st.session_state.user_email = None
         st.session_state.history = []
         st.session_state.active_item = None
+        if "rc_sess" in st.query_params:
+            del st.query_params["rc_sess"]
         st.rerun()
 
     st.sidebar.divider()
@@ -497,6 +532,7 @@ else:
             try:
                 user_rec = login_user(login_email, login_pass)
                 st.session_state.user_email = user_rec["email"]
+                st.query_params["rc_sess"] = _make_session_token(user_rec["email"])
                 st.rerun()
             except Exception as auth_err:
                 render_sidebar_card(f"❌ {auth_err}", "rose")
@@ -508,6 +544,7 @@ else:
             try:
                 user_rec = register_user(reg_email, reg_pass)
                 st.session_state.user_email = user_rec["email"]
+                st.query_params["rc_sess"] = _make_session_token(user_rec["email"])
                 st.rerun()
             except Exception as reg_err:
                 render_sidebar_card(f"❌ {reg_err}", "rose")
@@ -527,7 +564,6 @@ if st.session_state.history:
 else:
     render_sidebar_card(t["hist_empty"], "indigo")
 
-# --- FŐ FELÜLET ---
 top_lang_col, _ = st.columns([1.6, 3.4])
 with top_lang_col:
     chosen_ui = st.selectbox(
@@ -569,6 +605,14 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+with st.expander(t["guide_title"], expanded=True):
+    st.markdown(t["guide_intro"])
+    g_col1, g_col2 = st.columns(2)
+    with g_col1:
+        st.markdown(t["guide_steps"])
+    with g_col2:
+        st.markdown(t["guide_ideas"])
 
 with st.container(border=True):
     st.markdown(f"### {t['step1_title']}")
