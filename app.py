@@ -74,10 +74,10 @@ class SocialOutputs(BaseModel):
         description="3 kattintásmágnes YouTube Shorts címötlet + rövid leírás hashtagekkel"
     )
     linkedin_post: str = Field(
-        description="Szakmai, strukturált LinkedIn poszt levegős bekezdésekkel, erős első 2 sorral és releváns hashtagekkel"
+        description="Figyelemfelkeltő, strukturált LinkedIn poszt ütős nyitással, rövid bekezdésekkel, **kiemelt** részekkel és releváns hashtagekkel"
     )
     facebook_post: str = Field(
-        description="Közvetlen, sztorizós vagy közösségépítő Facebook poszt levegős tagolással, beszélgetésindító kérdéssel és mértékletes hashtagekkel"
+        description="Figyelemfelkeltő, pörgős és közösségépítő Facebook poszt: erős nyitósor, **kiemelt** fókuszpontok, emojikkal tagolt felsorolás, ütős záró kérdés és 2-3 hashtag"
     )
     ai_video_prompts: list[str] = Field(
         description="3-5 konkrét, angol nyelvű AI videógenerátor prompt (kamera mozgás, fényelés, téma, jelenet) a vágási tippek és a szkript alapján"
@@ -152,14 +152,14 @@ def generate_social_content(
     extra = f"\nCélközönség / extra instrukció: {custom_note.strip()}" if custom_note.strip() else ""
 
     prompt = (
-        "Te egy profi közösségi média tartalomstratéga és szövegíró vagy. "
-        "Alakítsd át az alábbi forrásszöveget azonnal posztolható közösségi média csomaggá.\n"
+        "Te egy profi közösségi média tartalomstratéga és figyelemfelkeltő szövegíró vagy. "
+        "Alakítsd át az alábbi forrásszöveget azonnal posztolható, ütős közösségi média csomaggá.\n"
         f"Kimeneti nyelv: {language_name} (kivéve az ai_video_prompts mezőt, ami mindig angol nyelvű legyen a videógenerátorok miatt!).\n"
         f"Elvárt stílus és hangnem: {tone_instruction}{extra}\n\n"
         "Fontos formázási és minőségi szabályok:\n"
         "- Az ab_hooks mezőbe pontosan 3 eltérő megközelítésű, ütős nyitómondatot írj (1. kíváncsiság/rejtett tanulság, 2. direkt probléma/ajánlat, 3. sztori/helyi vagy közösségi kötődés).\n"
-        "- A Facebook és LinkedIn posztoknál az első 2 sor legyen rendkívül erős (hajtás feletti rész), használj levegős bekezdéseket, átlátható listajeleket, és a kulcsszavakat vagy főcímeket **dupla csillaggal** jelöld kiemelésre.\n"
-        "- A Facebook poszt legyen közvetlen, beszélgetésindító, kerülje a sablonos 'Sziasztok!' kezdést és a túlzott hashtag-halmozást.\n"
+        "- A Facebook és LinkedIn posztok legyenek lendületesek, figyelemfelkeltők és könnyen átfuthatók: az első sor azonnal fogja meg a figyelmet, a fő gondolatokat **dupla csillaggal** emeld ki, használj rövid bekezdéseket és beszédes emojikat/listajeleket.\n"
+        "- A Facebook poszt záruljon egy konkrét, vitaindító vagy élményre kérdező kérdéssel, és kerülje a sablonos 'Sziasztok!' kezdést.\n"
         "- Ne találj ki olyan tényt, árat vagy dátumot, ami nem szerepel a forrásszövegben.\n\n"
         f"Forrásszöveg:\n{transcript[:35000]}"
     )
@@ -176,7 +176,7 @@ def generate_social_content(
                     config=types.GenerateContentConfig(
                         response_mime_type="application/json",
                         response_schema=SocialOutputs,
-                        temperature=0.7,
+                        temperature=0.75,
                     ),
                 )
                 last_exc = None
@@ -192,6 +192,7 @@ def generate_social_content(
             break
     if response is None and last_exc is not None:
         raise last_exc
+
     if response.parsed is not None:
         out: SocialOutputs = response.parsed
     else:
