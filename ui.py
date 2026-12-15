@@ -633,6 +633,14 @@ _hero_html_body = textwrap.dedent(f"""
 """).strip()
 st.markdown(_hero_html_body, unsafe_allow_html=True)
 
+if "current_user" not in globals():
+    current_user = None
+    if st.session_state.get("user_email") and is_db_configured():
+        try:
+            current_user = get_user_by_email(st.session_state.user_email)
+        except Exception:
+            current_user = None
+
 if current_user and is_admin_user(current_user["email"]) and st.session_state.get("admin_mode", False):
     with st.container(border=True):
         st.markdown("## 👑 ReelCraft Admin Központ")
