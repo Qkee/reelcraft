@@ -1,5 +1,6 @@
 ﻿import os
 import re
+import time
 from urllib.parse import parse_qs, urlparse
 from dotenv import load_dotenv
 from google import genai
@@ -163,15 +164,34 @@ def generate_social_content(
         f"Forrásszöveg:\n{transcript[:35000]}"
     )
 
-    response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            response_schema=SocialOutputs,
-            temperature=0.7,
-        ),
-    )
+    models_to_try = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"]
+    response = None
+    last_exc = None
+    for model_name in models_to_try:
+        for attempt in range(2):
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        response_mime_type="application/json",
+                        response_schema=SocialOutputs,
+                        temperature=0.7,
+                    ),
+                )
+                last_exc = None
+                break
+            except Exception as call_exc:
+                last_exc = call_exc
+                err_str = str(call_exc)
+                if ("503" in err_str or "UNAVAILABLE" in err_str or "429" in err_str) and attempt == 0:
+                    time.sleep(1.5)
+                    continue
+                break
+        if response is not None and last_exc is None:
+            break
+    if response is None and last_exc is not None:
+        raise last_exc
     if response.parsed is not None:
         out: SocialOutputs = response.parsed
     else:
