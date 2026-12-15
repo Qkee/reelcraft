@@ -609,10 +609,11 @@ st.set_page_config(page_title=t["page_title"], page_icon="🎬", layout="wide")
 st.markdown(
     """
     <style>
-    /* Modern, levegős világos SaaS stílus – tiszta hierarchiával */
+    /* ReelCraft – Modern Creator Studio (egységes, világos, magas kontrasztú UI) */
     .stApp {
-        background-color: #f4f6fb !important;
+        background: linear-gradient(180deg, #f3f6fc 0%, #eef2f9 100%) !important;
         color: #0f172a !important;
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     [data-testid="stSidebar"] {
@@ -620,7 +621,6 @@ st.markdown(
         border-right: 1px solid #e2e8f0 !important;
     }
 
-    /* Alap szövegek és címkék */
     .stApp h1, .stApp h2, .stApp h3, .stApp h4,
     .stApp p, .stApp label,
     [data-testid="stSidebar"] h1,
@@ -635,12 +635,73 @@ st.markdown(
         color: #475569 !important;
     }
 
+    /* Hero banner és 4 kártyás kiemelő rács */
+    .rc-hero {
+        background: linear-gradient(135deg, #ffffff 0%, #eef2ff 55%, #e0f2fe 100%);
+        border: 1px solid #dbeafe;
+        border-radius: 20px;
+        padding: 1.75rem 2rem;
+        margin: 0.35rem 0 1.25rem 0;
+        box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.10);
+    }
+
+    .rc-hero-title {
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        color: #0f172a !important;
+        margin: 0 0 0.5rem 0;
+    }
+
+    .rc-hero-sub {
+        font-size: 1rem;
+        line-height: 1.55;
+        color: #334155 !important;
+        margin: 0 0 1.35rem 0;
+        max-width: 78ch;
+    }
+
+    .rc-metric-row {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.85rem;
+    }
+
+    @media (max-width: 900px) {
+        .rc-metric-row {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    .rc-metric-box {
+        background: rgba(255, 255, 255, 0.90);
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 0.9rem 1rem;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .rc-metric-val {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #4338ca !important;
+        line-height: 1.25;
+        margin-bottom: 0.25rem;
+    }
+
+    .rc-metric-lbl {
+        font-size: 0.84rem;
+        line-height: 1.35;
+        color: #475569 !important;
+    }
+
     /* Kártyák és expanderek */
     [data-testid="stVerticalBlockBorderWrapper"] {
         background-color: #ffffff !important;
         border: 1px solid #e2e8f0 !important;
-        border-radius: 14px !important;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+        border-radius: 16px !important;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
     }
 
     [data-testid="stExpander"],
@@ -657,7 +718,7 @@ st.markdown(
         background-color: #f8fafc !important;
     }
 
-    /* Beviteli mezők és lenyílók */
+    /* Beviteli mezők, szövegmezők, lenyílók */
     input, textarea,
     [data-baseweb="input"] > div,
     [data-baseweb="textarea"] > div,
@@ -673,7 +734,7 @@ st.markdown(
         opacity: 1 !important;
     }
 
-    /* Gombok: garantáltan éles kontraszt minden gombon */
+    /* Gombok: garantáltan olvasható kontraszt minden gombon */
     .stButton > button,
     .stDownloadButton > button {
         background-color: #ffffff !important;
@@ -681,7 +742,8 @@ st.markdown(
         border: 1px solid #cbd5e1 !important;
         border-radius: 10px !important;
         font-weight: 600 !important;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important;
+        transition: all 0.15s ease !important;
     }
 
     .stButton > button *,
@@ -701,7 +763,18 @@ st.markdown(
         color: #3730a3 !important;
     }
 
-    /* Kód- és előnézeti blokkok: egységes sötét kód-kártya + sortörés */
+    /* Fülek (tabs) */
+    button[data-baseweb="tab"] {
+        color: #475569 !important;
+        font-weight: 600 !important;
+    }
+
+    button[data-baseweb="tab"][aria-selected="true"] {
+        color: #4338ca !important;
+        border-bottom-color: #4338ca !important;
+    }
+
+    /* Kimeneti és kódblokkok: egységes sötét kód-kártya + sortörés */
     div[data-testid="stCode"],
     div[data-testid="stCode"] > div,
     div[data-testid="stCode"] pre,
@@ -713,8 +786,8 @@ st.markdown(
     .stCodeBlock code,
     .stCodeBlock pre span,
     .stCodeBlock code span {
-        background-color: #111827 !important;
-        background: #111827 !important;
+        background-color: #0f172a !important;
+        background: #0f172a !important;
         color: #f8fafc !important;
         white-space: pre-wrap !important;
         word-break: break-word !important;
@@ -723,7 +796,7 @@ st.markdown(
 
     div[data-testid="stCode"],
     .stCodeBlock {
-        border: 1px solid #1f2937 !important;
+        border: 1px solid #1e293b !important;
         border-radius: 12px !important;
     }
 </style>
