@@ -718,10 +718,11 @@ st.markdown(
         background-color: #f8fafc !important;
     }
 
-    /* Beviteli mezők, szövegmezők, lenyílók – egyetlen tiszta keret, dupla keret nélkül */
+    /* Beviteli mezők, szövegmezők, lenyílók – garantált tiszta fehér (#ffffff), dupla keret nélkül */
     [data-baseweb="input"],
     [data-baseweb="textarea"],
     [data-baseweb="select"] > div {
+        background: #ffffff !important;
         background-color: #ffffff !important;
         border: 1px solid #cbd5e1 !important;
         border-radius: 10px !important;
@@ -733,10 +734,11 @@ st.markdown(
     [data-baseweb="input"] input,
     [data-baseweb="textarea"] textarea,
     [data-baseweb="select"] input,
+    [data-baseweb="select"] > div > div,
     input,
     textarea {
-        background: transparent !important;
-        background-color: transparent !important;
+        background: #ffffff !important;
+        background-color: #ffffff !important;
         color: #0f172a !important;
         border: none !important;
         box-shadow: none !important;
