@@ -611,244 +611,106 @@ st.set_page_config(page_title=t["page_title"], page_icon="🎬", layout="wide")
 st.markdown(
     """
     <style>
-        [data-testid="stAppViewContainer"] {
-            background:
-                radial-gradient(circle at 12% 14%, rgba(124, 58, 237, 0.14), transparent 36%),
-                radial-gradient(circle at 88% 18%, rgba(14, 165, 233, 0.13), transparent 38%),
-                radial-gradient(circle at 50% 92%, rgba(99, 102, 241, 0.10), transparent 45%),
-                linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
-        }
-        [data-testid="stHeader"] {
-            background: transparent;
-        }
-        [data-testid="stSidebar"] {
-            background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
-        }
-        [data-testid="stSidebar"] h1,
-        [data-testid="stSidebar"] h2,
-        [data-testid="stSidebar"] h3,
-        [data-testid="stSidebar"] label,
-        [data-testid="stSidebar"] .stCaption,
-        [data-testid="stSidebar"] p {
-            color: #f8fafc !important;
-        }
-        [data-testid="stSidebar"] [data-baseweb="input"],
-        [data-testid="stSidebar"] [data-baseweb="input"] > div,
-        [data-testid="stSidebar"] [data-baseweb="select"] > div,
-        [data-testid="stSidebar"] input {
-            background-color: #1e293b !important;
-            color: #f8fafc !important;
-            border-color: rgba(148, 163, 184, 0.45) !important;
-        }
-        [data-testid="stSidebar"] input::placeholder {
-            color: #94a3b8 !important;
-            opacity: 1 !important;
-        }
-        [data-testid="stSidebar"] button {
-            background-color: #312e81 !important;
-            color: #ffffff !important;
-            border: 1px solid rgba(167, 139, 250, 0.55) !important;
-        }
-        [data-testid="stSidebar"] button * {
-            color: #ffffff !important;
-        }
-        [data-testid="stSidebar"] button:hover {
-            background-color: #4338ca !important;
-            border-color: #c4b5fd !important;
-        }
-        [data-testid="stSidebar"] [data-baseweb="select"] span {
-            color: #f8fafc !important;
-        }
-        .block-container {
-            padding-top: 1.4rem;
-            padding-bottom: 3.5rem;
-            max-width: 1160px;
-        }
-        .rc-hero {
-            position: relative;
-            background: radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.42), transparent 52%),
-                        radial-gradient(circle at 85% 25%, rgba(14, 165, 233, 0.25), transparent 50%),
-                        linear-gradient(125deg, #090d16 0%, #17153b 55%, #0f172a 100%);
-            border: 1px solid rgba(167, 139, 250, 0.42);
-            border-radius: 22px;
-            padding: 2rem 2.15rem;
-            margin-bottom: 1.35rem;
-            color: #f8fafc;
-            box-shadow: 0 22px 50px rgba(15, 23, 42, 0.22);
-        }
-        .rc-kicker {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            font-size: 0.76rem;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: #ddd6fe;
-            background: rgba(139, 92, 246, 0.24);
-            border: 1px solid rgba(167, 139, 250, 0.48);
-            padding: 0.3rem 0.75rem;
-            border-radius: 999px;
-            margin-bottom: 0.85rem;
-        }
-        .rc-hero-title {
-            font-size: 2.2rem;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            line-height: 1.15;
-            margin: 0 0 0.55rem 0;
-            color: #ffffff;
-        }
-        .rc-hero-sub {
-            font-size: 1.02rem;
-            line-height: 1.55;
-            color: #cbd5e1;
-            margin: 0 0 1.2rem 0;
-            max-width: 840px;
-        }
-        .rc-metric-row {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(140px, 1fr));
-            gap: 0.75rem;
-        }
-        @media (max-width: 820px) {
-            .rc-metric-row {
-                grid-template-columns: repeat(2, minmax(140px, 1fr));
-            }
-        }
-        .rc-metric-box {
-            background: rgba(255, 255, 255, 0.07);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 14px;
-            padding: 0.72rem 0.9rem;
-            backdrop-filter: blur(6px);
-        }
-        .rc-metric-val {
-            font-size: 1.05rem;
-            font-weight: 750;
-            color: #f8fafc;
-        }
-        .rc-metric-lbl {
-            font-size: 0.78rem;
-            color: #cbd5e1;
-            margin-top: 0.1rem;
-        }
-        div[data-testid="stVerticalBlockBorderWrapper"] {
-            border-radius: 18px !important;
-            background: rgba(15, 23, 42, 0.78) !important;
-            backdrop-filter: blur(8px) !important;
-            border-color: rgba(124, 58, 237, 0.22) !important;
-            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06) !important;
-        }
-        div.stButton > button[kind="primary"] {
-            background: linear-gradient(90deg, #7c3aed 0%, #4f46e5 55%, #0ea5e9 100%) !important;
-            border: none !important;
-            color: #ffffff !important;
-            border-radius: 12px !important;
-            padding: 0.75rem 1.6rem !important;
-            font-size: 1rem !important;
-            font-weight: 700 !important;
-            box-shadow: 0 10px 24px rgba(79, 70, 229, 0.32) !important;
-            transition: transform 0.15s ease, box-shadow 0.15s ease !important;
-        }
-        div.stButton > button[kind="primary"]:hover {
-            transform: translateY(-1px) !important;
-            box-shadow: 0 14px 28px rgba(79, 70, 229, 0.42) !important;
-        }
-        div[data-testid="stExpander"] {
-            border-radius: 16px !important;
-            border: 1.5px solid rgba(124, 58, 237, 0.42) !important;
-            background: linear-gradient(135deg, rgba(124, 58, 237, 0.08) 0%, rgba(14, 165, 233, 0.07) 100%), rgba(15, 23, 42, 0.78) !important;
-            box-shadow: 0 10px 26px rgba(79, 70, 229, 0.10) !important;
-            margin-bottom: 1.15rem !important;
-            overflow: hidden !important;
-        }
-        div[data-testid="stExpander"] summary {
-            padding: 0.35rem 0.6rem !important;
-            font-weight: 700 !important;
-            color: #f8fafc !important;
-        }
-        div[data-testid="stExpander"] summary:hover {
-            background: rgba(124, 58, 237, 0.07) !important;
-        }
-        button[data-baseweb="tab"] {
-            font-weight: 650 !important;
-            border-radius: 10px 10px 0 0 !important;
-            padding: 0.6rem 1rem !important;
-        }
-    
-            div[data-testid="stExpander"],
-            div[data-testid="stExpander"] > details,
-            div[data-testid="stExpander"] details > summary,
-            [data-testid="stExpanderDetails"] {
-                background: rgba(15, 23, 42, 0.88) !important;
-                background-color: rgba(15, 23, 42, 0.88) !important;
-                color: #f8fafc !important;
-                border-color: rgba(124, 58, 237, 0.42) !important;
-            }
-            div[data-testid="stExpander"] summary *,
-            [data-testid="stExpanderDetails"] label,
-            [data-testid="stExpanderDetails"] p,
-            [data-testid="stExpanderDetails"] span {
-                color: #f8fafc !important;
-            }
+    /* Egységes, világos, magas kontrasztú ReelCraft UI */
+    .stApp {
+        background-color: #f8fafc !important;
+        color: #0f172a !important;
+    }
 
-            
-            div[data-testid="stTextInput"] input,
-            div[data-testid="stTextArea"] textarea,
-            div[data-baseweb="input"] > div,
-            div[data-baseweb="input"] input,
-            div[data-baseweb="textarea"] > div,
-            div[data-baseweb="textarea"] textarea,
-            div[data-baseweb="select"] > div {
-                background-color: rgba(15, 23, 42, 0.92) !important;
-                background: rgba(15, 23, 42, 0.92) !important;
-                color: #f8fafc !important;
-                border-color: rgba(148, 163, 184, 0.35) !important;
-            }
-            div[data-testid="stTextInput"] input::placeholder,
-            div[data-testid="stTextArea"] textarea::placeholder,
-            div[data-baseweb="input"] input::placeholder,
-            div[data-baseweb="textarea"] textarea::placeholder {
-                color: rgba(203, 213, 225, 0.68) !important;
-                opacity: 1 !important;
-            }
+    [data-testid="stSidebar"] {
+        background-color: #f1f5f9 !important;
+        border-right: 1px solid #e2e8f0 !important;
+    }
 
-            
-            div[data-testid="stCode"] pre,
-            div[data-testid="stCode"] code,
-            .stCodeBlock pre,
-            .stCodeBlock code,
-            pre code {
-                white-space: pre-wrap !important;
-                word-break: break-word !important;
-                overflow-wrap: anywhere !important;
-            }
+    [data-testid="stSidebar"] *,
+    .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp p, .stApp label, .stApp .stMarkdown {
+        color: #0f172a !important;
+    }
 
-            
-            /* ADMIN_CODE_DARK_CONTRAST */
-            div[data-testid="stCode"],
-            div[data-testid="stCode"] > div,
-            div[data-testid="stCode"] pre,
-            div[data-testid="stCode"] code,
-            div[data-testid="stCode"] pre span,
-            div[data-testid="stCode"] code span,
-            .stCodeBlock,
-            .stCodeBlock pre,
-            .stCodeBlock code,
-            .stCodeBlock pre span,
-            .stCodeBlock code span,
-            pre,
-            code {
-                background-color: #0f172a !important;
-                background: #0f172a !important;
-                color: #f8fafc !important;
-                white-space: pre-wrap !important;
-                word-break: break-word !important;
-                overflow-wrap: anywhere !important;
-            }
+    .stCaption, [data-testid="stCaptionContainer"] * {
+        color: #475569 !important;
+    }
 
-            </style>
+    /* Expanderek egységes világos stílusa */
+    [data-testid="stExpander"],
+    [data-testid="stExpander"] > details,
+    [data-testid="stExpander"] summary,
+    [data-testid="stExpander"] [data-testid="stExpanderDetails"] {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+    }
+
+    [data-testid="stExpander"] summary * {
+        color: #0f172a !important;
+    }
+
+    /* Beviteli mezők és selectboxok */
+    input, textarea,
+    [data-baseweb="input"] > div,
+    [data-baseweb="textarea"] > div,
+    [data-baseweb="select"] > div {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+    }
+
+    input::placeholder, textarea::placeholder {
+        color: #64748b !important;
+        opacity: 1 !important;
+    }
+
+    /* Gombok: garantált olvasható kontraszt (nincs fehér alapon fehér szöveg) */
+    .stButton > button,
+    .stDownloadButton > button,
+    [data-testid="baseButton-secondary"],
+    [data-testid="baseButton-primary"] {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        font-weight: 600 !important;
+    }
+
+    .stButton > button *,
+    .stDownloadButton > button * {
+        color: #0f172a !important;
+    }
+
+    .stButton > button:hover,
+    .stDownloadButton > button:hover {
+        background-color: #f1f5f9 !important;
+        border-color: #94a3b8 !important;
+        color: #0f172a !important;
+    }
+
+    /* Kimeneti / kódblokkok: világos kártya + sötét szöveg + sortörés */
+    div[data-testid="stCode"],
+    div[data-testid="stCode"] > div,
+    div[data-testid="stCode"] pre,
+    div[data-testid="stCode"] code,
+    div[data-testid="stCode"] pre span,
+    div[data-testid="stCode"] code span,
+    .stCodeBlock,
+    .stCodeBlock pre,
+    .stCodeBlock code,
+    .stCodeBlock pre span,
+    .stCodeBlock code span,
+    pre,
+    code {
+        background-color: #f1f5f9 !important;
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    div[data-testid="stCode"],
+    .stCodeBlock {
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 10px !important;
+    }
+</style>
     """,
     unsafe_allow_html=True,
 )
