@@ -87,7 +87,7 @@ UI_TEXTS = {
         "guide_steps": "**Hogyan használd 3 egyszerű lépésben?**\n1. **Adj meg egy forrást:** Illessz be egy YouTube-linket, VAGY nyisd le lent a *Haladó beállításokat* és másold be a szövegedet (teszteléshez kattints a *Mintaforrás betöltése* gombra).\n2. **Állítsd be a stílust:** Válassz hangnemet (pl. *Pörgős* rövid videókhoz, *Szakmai* LinkedInre), kimeneti nyelvet és sablont.\n3. **Generálj és használd fel:** Másold ki egy kattintással a kész szkriptet, A/B hookokat és formázott posztokat, vagy töltsd le a teljes csomagot `.md` fájlban!",
         "guide_ideas": "**3 tuti ötlet, amire azonnal bevetheted:**\n- 🍔 **Helyi vállalkozás / Facebook + Reels:** Írd be a napi ajánlatot vagy újdonságot, és máris kész a Unicode-formázott Facebook-poszt és a Reels videószkript.\n- 🎥 **Videós újrahasznosítás:** Egy 10 perces videóból vágj ki 3–4 ütős TikTok / Reels / Shorts klipet a kész A/B hookokkal.\n- 💼 **Tartalomgyártás ügyfeleknek:** Készíts percek alatt kész tartalomcsomagokat más vállalkozóknak vagy podcastosoknak.",
         "ui_lang_label": "🌐 Language / Felület nyelve",
-        "auth_title": "👤 Felhasználói fiók",
+        "auth_title": "Felhasználói fiók",
         "tab_login": "Belépés",
         "tab_register": "Regisztráció",
         "email_label": "E-mail cím",
@@ -190,7 +190,7 @@ UI_TEXTS = {
         "guide_steps": "**How to use it in 3 simple steps:**\n1. **Add a source:** Paste a YouTube link, OR expand *Advanced settings* below and paste your text (click *Load sample source* for an instant demo).\n2. **Pick your style:** Choose a tone (e.g., *Pörgős/Punchy* for short videos, *Szakmai/Pro* for LinkedIn), output language, and preset.\n3. **Generate & publish:** Copy ready-to-read scripts, A/B hooks, and formatted posts with one click, or download the full `.md` pack!",
         "guide_ideas": "**3 high-impact ways to use it right away:**\n- 🍔 **Local business / Facebook + Reels:** Paste today's special or update and get a Unicode-formatted Facebook post + Reels script.\n- 🎥 **Video repurposing:** Turn one long video into scroll-stopping TikTok / Reels / Shorts scripts with 3 A/B hooks.\n- 💼 **Client content packs:** Deliver complete multi-channel content packages for creators, coaches, or businesses in minutes.",
         "ui_lang_label": "🌐 Language / Interface language",
-        "auth_title": "👤 User Account",
+        "auth_title": "User Account",
         "tab_login": "Log In",
         "tab_register": "Sign Up",
         "email_label": "Email address",
@@ -839,6 +839,17 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+_sb_logo_uri = _get_logo_data_uri()
+if _sb_logo_uri:
+    st.sidebar.markdown(
+        f"""
+        <div style="margin: 0 0 0.85rem 0;">
+            <img src="{_sb_logo_uri}" alt="ReelCraft Logo"
+                 style="display:block;width:100%;max-height:110px;object-fit:contain;border-radius:12px;" />
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 st.sidebar.markdown(f"### {t['auth_title']}")
 
 current_user = None
@@ -856,7 +867,7 @@ if st.session_state.user_email and is_db_configured():
 if not is_db_configured():
     render_sidebar_card("⚠️ Supabase nincs beállítva a Secrets-ben.", "rose")
 elif current_user:
-    render_sidebar_card(f"👤 <b>{current_user['email']}</b>", "indigo")
+    render_sidebar_card(f"<b>{current_user['email']}</b>", "indigo")
     if is_admin_user(current_user["email"]):
         if "admin_mode" not in st.session_state:
             st.session_state.admin_mode = False
