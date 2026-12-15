@@ -129,6 +129,18 @@ UI_TEXTS = {
         "brand_title": "🏷️ Márkaprofil / Fix adatok",
         "brand_label": "Cégnév, cím, nyitvatartás, állandó stílus",
         "brand_placeholder": "Pl.: Harap6 Büfékocsi | Nyíregyháza, Nyíregyházi út 2. | H–Szo 11:00–20:00 | Tegeződő, közvetlen stílus",
+        "bp_name_lbl": "Márka / Cégnév",
+        "bp_name_ph": "Pl.: ReelCraft",
+        "bp_desc_lbl": "Rövid leírás / Profil",
+        "bp_desc_ph": "Rövid háttérleírás",
+        "bp_addr_lbl": "Cím / Helyszín (opcionális)",
+        "bp_addr_ph": "",
+        "bp_phone_lbl": "Telefonszám (opcionális)",
+        "bp_phone_ph": "",
+        "bp_contact_lbl": "E-mail / Weboldal (opcionális)",
+        "bp_contact_ph": "",
+        "bp_extra_lbl": "Egyéb / Stílus, nyitvatartás (opcionális)",
+        "bp_extra_ph": "",
         "brand_save_btn": "💾 Márkaprofil mentése",
         "brand_saved": "✅ Márkaprofil elmentve!",
         "use_brand_chk": "🏷️ Mentett márkaprofil automatikus beépítése a posztokba",
@@ -220,6 +232,18 @@ UI_TEXTS = {
         "brand_title": "🏷️ Brand Profile / Fixed Info",
         "brand_label": "Brand name, address, hours, default style",
         "brand_placeholder": "E.g.: Harap6 Food Truck | 2 Nyíregyházi út | Mon–Sat 11:00–20:00 | Friendly local tone",
+        "bp_name_lbl": "Márka / Cégnév",
+        "bp_name_ph": "Pl.: ReelCraft",
+        "bp_desc_lbl": "Rövid leírás / Profil",
+        "bp_desc_ph": "Rövid háttérleírás",
+        "bp_addr_lbl": "Cím / Helyszín (opcionális)",
+        "bp_addr_ph": "",
+        "bp_phone_lbl": "Telefonszám (opcionális)",
+        "bp_phone_ph": "",
+        "bp_contact_lbl": "E-mail / Weboldal (opcionális)",
+        "bp_contact_ph": "",
+        "bp_extra_lbl": "Egyéb / Stílus, nyitvatartás (opcionális)",
+        "bp_extra_ph": "",
         "brand_save_btn": "💾 Save Brand Profile",
         "brand_saved": "✅ Brand profile saved!",
         "use_brand_chk": "🏷️ Automatically include saved brand profile in posts",
@@ -744,12 +768,12 @@ elif current_user:
     st.sidebar.markdown(f"### {t['brand_title']}")
     saved_brand = str(current_user.get("brand_profile") or "")
     bp_parsed = _parse_brand_profile(saved_brand)
-    bp_name = st.sidebar.text_input(t["bp_name_lbl"], value=bp_parsed["name"], placeholder=t["bp_name_ph"], key="bp_name_w")
-    bp_desc = st.sidebar.text_area(t["bp_desc_lbl"], value=bp_parsed["desc"], height=68, placeholder=t["bp_desc_ph"], key="bp_desc_w")
-    bp_addr = st.sidebar.text_input(t["bp_addr_lbl"], value=bp_parsed["address"], placeholder=t["bp_addr_ph"], key="bp_addr_w")
-    bp_phone = st.sidebar.text_input(t["bp_phone_lbl"], value=bp_parsed["phone"], placeholder=t["bp_phone_ph"], key="bp_phone_w")
-    bp_contact = st.sidebar.text_input(t["bp_contact_lbl"], value=bp_parsed["contact"], placeholder=t["bp_contact_ph"], key="bp_contact_w")
-    bp_extra = st.sidebar.text_area(t["bp_extra_lbl"], value=bp_parsed["extra"], height=68, placeholder=t["bp_extra_ph"], key="bp_extra_w")
+    bp_name = st.sidebar.text_input(t.get("bp_name_lbl", "Márka / Cégnév"), value=bp_parsed["name"], placeholder=t.get("bp_name_ph", "Pl.: ReelCraft"), key="bp_name_w")
+    bp_desc = st.sidebar.text_area(t.get("bp_desc_lbl", "Rövid leírás / Profil"), value=bp_parsed["desc"], height=68, placeholder=t.get("bp_desc_ph", "Rövid háttérleírás"), key="bp_desc_w")
+    bp_addr = st.sidebar.text_input(t.get("bp_addr_lbl", "Cím / Helyszín (opcionális)"), value=bp_parsed["address"], placeholder=t.get("bp_addr_ph", ""), key="bp_addr_w")
+    bp_phone = st.sidebar.text_input(t.get("bp_phone_lbl", "Telefonszám (opcionális)"), value=bp_parsed["phone"], placeholder=t.get("bp_phone_ph", ""), key="bp_phone_w")
+    bp_contact = st.sidebar.text_input(t.get("bp_contact_lbl", "E-mail / Weboldal (opcionális)"), value=bp_parsed["contact"], placeholder=t.get("bp_contact_ph", ""), key="bp_contact_w")
+    bp_extra = st.sidebar.text_area(t.get("bp_extra_lbl", "Egyéb / Stílus, nyitvatartás (opcionális)"), value=bp_parsed["extra"], height=68, placeholder=t.get("bp_extra_ph", ""), key="bp_extra_w")
     brand_input = _format_brand_profile({
         "name": bp_name,
         "desc": bp_desc,
