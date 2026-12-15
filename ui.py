@@ -251,19 +251,30 @@ st.markdown(
         [data-testid="stSidebar"] p {
             color: #f8fafc !important;
         }
-        [data-testid="stSidebar"] [data-testid="stAlert"] {
+        [data-testid="stSidebar"] div[data-testid="stNotification"],
+        [data-testid="stSidebar"] div[data-testid="stAlert"],
+        [data-testid="stSidebar"] .stAlert {
+            background: #1e293b !important;
             background-color: #1e293b !important;
-            border: 1px solid rgba(148, 163, 184, 0.45) !important;
+            border: 1px solid rgba(167, 139, 250, 0.35) !important;
+            border-radius: 12px !important;
+        }
+        [data-testid="stSidebar"] div[data-testid="stNotification"] *,
+        [data-testid="stSidebar"] div[data-testid="stAlert"] *,
+        [data-testid="stSidebar"] .stAlert * {
             color: #f8fafc !important;
         }
-        [data-testid="stSidebar"] [data-testid="stAlert"] * {
-            color: #f8fafc !important;
-        }
+        [data-testid="stSidebar"] [data-baseweb="input"],
+        [data-testid="stSidebar"] [data-baseweb="input"] > div,
         [data-testid="stSidebar"] [data-baseweb="select"] > div,
         [data-testid="stSidebar"] input {
             background-color: #1e293b !important;
             color: #f8fafc !important;
-            border-color: rgba(148, 163, 184, 0.4) !important;
+            border-color: rgba(148, 163, 184, 0.45) !important;
+        }
+        [data-testid="stSidebar"] input::placeholder {
+            color: #94a3b8 !important;
+            opacity: 1 !important;
         }
         [data-testid="stSidebar"] button {
             background-color: #312e81 !important;
