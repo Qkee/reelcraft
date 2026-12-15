@@ -30,23 +30,6 @@ if "history" not in st.session_state:
 if "active_item" not in st.session_state:
     st.session_state.active_item = None
 
-# --- OLDALSÁV: MUNKAMENET ELŐZMÉNYEK ÉS BYOK STÁTUSZ ---
-st.sidebar.header("🗂️ Munkamenet előzményei")
-if st.session_state.history:
-    labels = [item["label"] for item in st.session_state.history]
-    selected_idx = st.sidebar.selectbox(
-        "Korábbi generálás betöltése",
-        options=range(len(labels)),
-        format_func=lambda idx: labels[idx],
-    )
-    if st.sidebar.button("Kiválasztott betöltése", use_container_width=True):
-        st.session_state.active_item = st.session_state.history[selected_idx]
-else:
-    st.sidebar.info("A jelenlegi munkamenetben még nem történt generálás.")
-
-st.sidebar.divider()
-st.sidebar.subheader("🔑 API & Csomag mód")
-
 # --- FŐ BEMENTI FELÜLET ---
 url_input = st.text_input(
     "YouTube videó URL vagy ID",
@@ -83,20 +66,19 @@ custom_note = st.text_input(
 )
 
 with st.expander("⚙️ Haladó beállítások (kézi szöveg / saját Gemini API kulcs – BYOK)", expanded=False):
+    st.caption(
+        "BYOK (Bring Your Own Key): megadhatod a saját Google Gemini API-kulcsodat (a Google AI Studio-ban hozható létre). "
+        "Ha üresen hagyod, az alkalmazás az alapértelmezett kulcsot használja."
+    )
     manual_text = st.text_area(
         "Kézi leirat vagy forrásszöveg (ha nincs YouTube felirat, vagy saját cikket/jegyzetet dolgoznál fel)",
         height=140,
         placeholder="Másold be ide a videó átiratát, cikkét vagy jegyzeteit...",
     )
     custom_api_key = st.text_input(
-        "Saját Gemini API kulcs (BYOK – ha üres, a szerver alapértelmezett kulcsát használja)",
+        "Saját Gemini API kulcs (BYOK)",
         type="password",
     )
-
-if custom_api_key.strip():
-    st.sidebar.success("BYOK mód aktív (Saját API kulcs)")
-else:
-    st.sidebar.caption("Alapértelmezett szerverkulcs aktív. Saját kulcsot a Haladó beállításoknál adhatsz meg.")
 
 if st.button("🚀 Creator Pack generálása", type="primary"):
     has_manual = bool(manual_text.strip())
@@ -140,6 +122,7 @@ if st.button("🚀 Creator Pack generálása", type="primary"):
                 }
                 st.session_state.history.insert(0, new_item)
                 st.session_state.active_item = new_item
+                st.rerun()
 
         except ValueError as ve:
             st.warning(f"Bemeneti hiba: {ve}")
@@ -149,7 +132,29 @@ if st.button("🚀 Creator Pack generálása", type="primary"):
                 "Tipp: ha a videónak nincs nyilvános felirata, másold be a szöveget a Haladó beállításoknál!"
             )
 
-# --- EREDMÉNYEK MEGJELENÍTÉSE (SESSION STATE-BŐL, HOGY LETÖLTÉSKOR SE TŰNJÖN EL) ---
+# --- OLDALSÁV: AZONNAL SZINKRONIZÁLT MUNKAMENET ELŐZMÉNYEK ---
+st.sidebar.header("🗂️ Munkamenet előzményei")
+if st.session_state.history:
+    labels = [item["label"] for item in st.session_state.history]
+    selected_idx = st.sidebar.selectbox(
+        "Korábbi generálás betöltése",
+        options=range(len(labels)),
+        format_func=lambda idx: labels[idx],
+    )
+    if st.sidebar.button("Kiválasztott betöltése", use_container_width=True):
+        st.session_state.active_item = st.session_state.history[selected_idx]
+        st.rerun()
+else:
+    st.sidebar.info("A jelenlegi munkamenetben még nem történt generálás.")
+
+st.sidebar.divider()
+st.sidebar.subheader("🔑 API & Csomag mód")
+if custom_api_key.strip():
+    st.sidebar.success("BYOK mód aktív (Saját API kulcs)")
+else:
+    st.sidebar.caption("Alapértelmezett kulcs aktív. Saját kulcsot a Haladó beállításoknál adhatsz meg.")
+
+# --- EREDMÉNYEK MEGJELENÍTÉSE ---
 active = st.session_state.active_item
 if active:
     res = active["result"]
