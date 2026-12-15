@@ -4,6 +4,19 @@ import json
 import os
 from datetime import datetime
 import streamlit as st
+import base64
+from pathlib import Path
+
+
+def _get_logo_data_uri() -> str:
+    for candidate in (
+        Path(__file__).resolve().parent / "assets" / "reelcraft_logo.jpg",
+        Path("assets/reelcraft_logo.jpg"),
+    ):
+        if candidate.exists():
+            encoded = base64.b64encode(candidate.read_bytes()).decode("ascii")
+            return f"data:image/jpeg;base64,{encoded}"
+    return ""
 from dotenv import load_dotenv
 from app import (
     TONE_MAP,
