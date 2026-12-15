@@ -27,7 +27,7 @@ LANG_MAP = {
 }
 
 PRIMARY_MODEL = "gemini-3.5-flash-lite"
-FALLBACK_MODEL = "gemini-2.5-flash-lite"
+FALLBACK_MODEL = "gemini-3.5-flash-lite"
 
 
 class SocialOutputs(BaseModel):

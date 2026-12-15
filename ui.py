@@ -461,14 +461,20 @@ st.markdown(
             color: #f8fafc !important;
         }
         [data-testid="stSidebar"] [data-testid="stAlert"] {
-            background-color: rgba(30, 41, 59, 0.92) !important;
-            border: 1px solid rgba(148, 163, 184, 0.35) !important;
-            color: #f1f5f9 !important;
+            background-color: #1e293b !important;
+            border: 1px solid rgba(148, 163, 184, 0.45) !important;
+            color: #f8fafc !important;
         }
-        [data-testid="stSidebar"] [data-testid="stAlert"] p,
-        [data-testid="stSidebar"] [data-testid="stAlert"] span,
-        [data-testid="stSidebar"] [data-testid="stAlert"] div {
-            color: #f1f5f9 !important;
+        [data-testid="stSidebar"] [data-testid="stAlert"] * {
+            color: #f8fafc !important;
+        }
+        [data-testid="stSidebar"] [data-baseweb="select"] > div {
+            background-color: #1e293b !important;
+            color: #f8fafc !important;
+            border-color: rgba(148, 163, 184, 0.4) !important;
+        }
+        [data-testid="stSidebar"] [data-baseweb="select"] span {
+            color: #f8fafc !important;
         }
         .block-container {
             padding-top: 1.4rem;
@@ -583,7 +589,7 @@ with top_lang_col:
         options=list(UI_LANG_MAP.keys()),
         index=list(UI_LANG_MAP.keys()).index(st.session_state.ui_lang),
         format_func=lambda code: f"{UI_LANG_MAP[code][0]}  {UI_LANG_MAP[code][1]} ({code.upper()})",
-        key="ui_lang_selector",
+        key="ui_lang_picker_widget",
     )
     if chosen_ui != st.session_state.ui_lang:
         st.session_state.ui_lang = chosen_ui
