@@ -1,4 +1,4 @@
-﻿import json
+import json
 import os
 import re
 import time
@@ -252,6 +252,10 @@ def generate_social_content(
         "- Ha a márkaprofilban stílusleírás szerepel (pl. 'tegeződő, barátságos stílus'), azt stílusként alkalmazd, NE írd bele szó szerint a poszt szövegébe.\n"
         "- A Facebook poszt záruljon egy konkrét, vitaindító vagy élményre kérdező kérdéssel, és kerülje a sablonos 'Sziasztok!' kezdést.\n"
         "- Ne találj ki olyan tényt, árat vagy dátumot, ami nem szerepel a forrásszövegben.\n\n"
+                "- Rövid videós (Reels, Shorts, TikTok) hookoknál és nyitósoroknál SOHA ne írj percet (pl. \"első három perc\"); mindig másodpercben (pl. első 2-3 másodperc) fogalmazz.\n"
+                "- Kerüld a tipikus AI-kliséket és közhelyeket (pl. \"gyerekjáték\", \"egyszerűbb, mint gondolnád\", \"a legnagyobb illúzója\", \"nem is gondolnád\", \"megváltani a világot\", \"a megoldás kulcsa\").\n"
+                "- Ne ismételd ugyanazokat a kulcsszavakat és fordulatokat minden blokkban: a szkript legyen természetes beszédnyelv, a Facebook és LinkedIn poszt eltérő nézőpontból bontsa ki a témát, az X thread és a hírlevél pedig ne másolja szó szerint a posztokat.\n"
+                "- A véglegesítés előtt ellenőrizd a magyar helyesírást, elütéseket és hiányzó betűket (pl. ne maradjon ki betű a szavak elejéről).\n\n"
         f"Forrásszöveg:\n{transcript[:35000]}"
     )
 
