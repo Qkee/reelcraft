@@ -223,9 +223,14 @@ def _resolve_api_key(override_key: str = "") -> str:
     raise RuntimeError("Nincs beállítva GEMINI_API_KEY a környezetben vagy a Streamlit Secrets alatt.")
 
 
+def _fix_known_typos_text(s: str) -> str:
+    s = s.replace("\nNked ", "\nNeked ").replace("\nnked ", "\nneked ")
+    s = s.replace("\u00cdgygyárts", "\u00cdgy gyárts").replace("\u00edgygyárts", "\u00edgy gyárts")
+    return s
+
 def _clean_hungarian_typos(val):
     if isinstance(val, str):
-        val = val.replace("\nNked ", "\nNeked ").replace("\nnked ", "\nneked ")
+        val = _fix_known_typos_text(val)
         if val.startswith("Nked "): val = "Neked " + val[5:]
         if val.startswith("nked "): val = "neked " + val[5:]
         return val
@@ -269,6 +274,7 @@ def generate_social_content(
                 "- Kerüld a tipikus AI-kliséket és közhelyeket (pl. \"gyerekjáték\", \"egyszerűbb, mint gondolnád\", \"a legnagyobb illúzója\", \"nem is gondolnád\", \"megváltani a világot\", \"a megoldás kulcsa\").\n"
                 "- Ne ismételd ugyanazokat a kulcsszavakat és fordulatokat minden blokkban: a szkript legyen természetes beszédnyelv, a Facebook és LinkedIn poszt eltérő nézőpontból bontsa ki a témát, az X thread és a hírlevél pedig ne másolja szó szerint a posztokat.\n"
                 "- A véglegesítés előtt ellenőrizd a magyar helyesírást, és ne hagyj ki betűket a szavak elejéről.\n\n"
+                "- A hírlevél-vázlat és minden formátum tartsa be a megadott tegező/magázó hangnemet (ne válts udvariaskodó magázásra, ha a stílus tegező), és ne ismételd ugyanazt a nyitómondatot több blokkban.\n"
         f"Forrásszöveg:\n{transcript[:35000]}"
     )
 
