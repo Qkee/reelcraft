@@ -21,6 +21,9 @@ TONE_MAP = {
 LANG_MAP = {
     "1": ("hu", "magyar"),
     "2": ("en", "angol"),
+    "3": ("de", "német"),
+    "4": ("es", "spanyol"),
+    "5": ("fr", "francia"),
 }
 
 PRIMARY_MODEL = "gemini-3.5-flash-lite"
@@ -55,7 +58,7 @@ def extract_video_id(url_or_id: str) -> str:
 
 def get_transcript(video_id: str) -> str:
     ytt = YouTubeTranscriptApi()
-    transcript = ytt.fetch(video_id, languages=["hu", "en"])
+    transcript = ytt.fetch(video_id, languages=["hu", "en", "de", "es", "fr"])
     return " ".join(snippet.text for snippet in transcript)
 
 
@@ -150,7 +153,7 @@ if __name__ == "__main__":
     tone_choice = input("Hangnem száma: ").strip() or "3"
     tone_slug, tone_desc = TONE_MAP.get(tone_choice, TONE_MAP["3"])
 
-    print("Válassz nyelvet: [1] Magyar  [2] Angol (alap: 1)")
+    print("Válassz nyelvet: [1] Magyar  [2] Angol  [3] Német  [4] Spanyol  [5] Francia (alap: 1)")
     lang_choice = input("Nyelv száma: ").strip() or "1"
     lang_slug, lang_name = LANG_MAP.get(lang_choice, LANG_MAP["1"])
 
@@ -162,22 +165,5 @@ if __name__ == "__main__":
     print("Tartalom generálása...")
     result = generate_social_content(text, tone_desc, lang_name, custom_note)
     json_file, md_file = save_outputs(vid, tone_slug, lang_slug, result)
-
-    print("\n--- TIKTOK / REELS HOOK ---")
-    print(result.short_video_hook)
-    print("\n--- TIKTOK / REELS SZKRIPT ---")
-    print(result.short_video_script)
-    print("\n--- VÁGÁSI / VIZUÁLIS TIPPEK ---")
-    for cue in result.visual_cues:
-        print(f"- {cue}")
-    print("\n--- RÖVID VIDEÓS CÍM ÉS LEÍRÁS ---")
-    print(result.youtube_shorts_pack)
-    print("\n--- LINKEDIN POSZT ---")
-    print(result.linkedin_post)
-    print("\n--- X THREAD ---")
-    for idx, tweet in enumerate(result.x_thread, 1):
-        print(f"{idx}. {tweet}")
-    print("\n--- HÍRLEVÉL-VÁZLAT ---")
-    print(result.newsletter_draft)
 
     print(f"\nMentve: {json_file} és {md_file}")

@@ -19,6 +19,9 @@ PRESET_MAP = {
     "shorts_creator": ("Rövid videós / YouTube Shorts csatorna", "Maximális megtartás, azonnali hook, feszes tempó, vágásra kész fókusz."),
     "founder_b2b": ("Alapítók / B2B LinkedIn közönség", "Üzleti érték, tanulságok, tiszta struktúra és döntéshozóknak szóló hangvétel."),
     "podcast_clip": ("Podcast / interjú kivonat", "Beszélgetős, emberközeli, kiemelve a legütősebb gondolatokat és idézeteket."),
+    "tutorial_how_to": ("Oktatóanyag / lépésről lépésre útmutató", "Világos, könnyen követhető lépések, tippek és gyakorlati megvalósítási tanácsok."),
+    "product_launch": ("Termék- / szoftverbemutató és promó", "Fókuszban a fő előnyök, a megoldott probléma, az eredmények és egy erős záró gondolat."),
+    "personal_story": ("Személyes márka / építői történet", "Őszinte, hiteles hangvétel, buktatókkal, tanulságokkal és közösségi kapcsolódással."),
 }
 
 SAMPLE_TRANSCRIPT = (
@@ -46,69 +49,107 @@ def build_markdown(source_id: str, tone_slug: str, lang_slug: str, result: Socia
     )
 
 
-st.set_page_config(page_title="ReelCraft – Creator Pack", page_icon="🎬", layout="wide")
+st.set_page_config(page_title="ReelCraft – Creator Pack Studio", page_icon="🎬", layout="wide")
 
 st.markdown(
     """
     <style>
         .block-container {
-            padding-top: 2rem;
-            padding-bottom: 3rem;
-            max-width: 1120px;
+            padding-top: 1.6rem;
+            padding-bottom: 3.5rem;
+            max-width: 1160px;
         }
         .rc-hero {
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(16, 185, 129, 0.08));
-            border: 1px solid rgba(148, 163, 184, 0.25);
-            border-radius: 16px;
-            padding: 1.5rem 1.75rem;
-            margin-bottom: 1.25rem;
+            position: relative;
+            background: radial-gradient(circle at top left, rgba(124, 58, 237, 0.34), rgba(15, 23, 42, 0.94) 55%),
+                        linear-gradient(125deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);
+            border: 1px solid rgba(167, 139, 250, 0.38);
+            border-radius: 20px;
+            padding: 2rem 2.1rem;
+            margin-bottom: 1.4rem;
+            color: #f8fafc;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
         }
-        .rc-badge {
-            display: inline-block;
-            font-size: 0.78rem;
-            font-weight: 600;
-            letter-spacing: 0.03em;
-            padding: 0.25rem 0.65rem;
+        .rc-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #c4b5fd;
+            background: rgba(139, 92, 246, 0.22);
+            border: 1px solid rgba(167, 139, 250, 0.45);
+            padding: 0.3rem 0.75rem;
             border-radius: 999px;
-            background: rgba(99, 102, 241, 0.16);
-            border: 1px solid rgba(99, 102, 241, 0.35);
-            margin-bottom: 0.65rem;
+            margin-bottom: 0.85rem;
         }
-        .rc-title {
-            font-size: 2rem;
+        .rc-hero-title {
+            font-size: 2.25rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+            margin: 0 0 0.55rem 0;
+            color: #ffffff;
+        }
+        .rc-hero-sub {
+            font-size: 1.03rem;
+            line-height: 1.55;
+            color: #cbd5e1;
+            margin: 0 0 1.2rem 0;
+            max-width: 820px;
+        }
+        .rc-metric-row {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(140px, 1fr));
+            gap: 0.75rem;
+        }
+        @media (max-width: 820px) {
+            .rc-metric-row {
+                grid-template-columns: repeat(2, minmax(140px, 1fr));
+            }
+        }
+        .rc-metric-box {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 13px;
+            padding: 0.7rem 0.9rem;
+        }
+        .rc-metric-val {
+            font-size: 1.05rem;
             font-weight: 750;
-            line-height: 1.2;
-            margin: 0 0 0.4rem 0;
+            color: #f8fafc;
         }
-        .rc-subtitle {
-            font-size: 1rem;
-            opacity: 0.85;
-            margin: 0 0 1rem 0;
+        .rc-metric-lbl {
+            font-size: 0.78rem;
+            color: #94a3b8;
+            margin-top: 0.1rem;
         }
-        .rc-pills {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-        }
-        .rc-pill {
-            font-size: 0.82rem;
-            padding: 0.3rem 0.7rem;
-            border-radius: 10px;
-            background: rgba(15, 23, 42, 0.05);
-            border: 1px solid rgba(148, 163, 184, 0.28);
-        }
-        .rc-section-card {
-            border: 1px solid rgba(148, 163, 184, 0.24);
-            border-radius: 14px;
-            padding: 1.15rem 1.3rem;
-            margin-bottom: 1.1rem;
-            background: rgba(255, 255, 255, 0.02);
+        div[data-testid="stVerticalBlockBorderWrapper"] {
+            border-radius: 18px !important;
+            border-color: rgba(124, 58, 237, 0.22) !important;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06) !important;
         }
         div.stButton > button[kind="primary"] {
-            border-radius: 10px;
-            padding: 0.65rem 1.35rem;
-            font-weight: 650;
-            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.22);
+            background: linear-gradient(90deg, #7c3aed 0%, #4f46e5 55%, #0ea5e9 100%) !important;
+            border: none !important;
+            color: #ffffff !important;
+            border-radius: 12px !important;
+            padding: 0.75rem 1.6rem !important;
+            font-size: 1rem !important;
+            font-weight: 700 !important;
+            box-shadow: 0 10px 24px rgba(79, 70, 229, 0.32) !important;
+            transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        }
+        div.stButton > button[kind="primary"]:hover {
+            transform: translateY(-1px) !important;
+            box-shadow: 0 14px 28px rgba(79, 70, 229, 0.42) !important;
+        }
+        button[data-baseweb="tab"] {
+            font-weight: 650 !important;
+            border-radius: 10px 10px 0 0 !important;
+            padding: 0.6rem 1rem !important;
         }
     </style>
     """,
@@ -118,17 +159,29 @@ st.markdown(
 st.markdown(
     """
     <div class="rc-hero">
-        <div class="rc-badge">REELCRAFT • CREATOR PACK STUDIO</div>
-        <h1 class="rc-title">🎬 AI tartalom-újrageneráló alkotóknak</h1>
-        <p class="rc-subtitle">
-            Alakíts át egyetlen videóleiratot, cikket vagy jegyzetet rövid videós szkriptekké,
-            Shorts csomaggá, LinkedIn-poszttá, X-szállá és hírlevél-vázlattá.
+        <div class="rc-kicker">⚡ REELCRAFT CREATOR PACK STUDIO</div>
+        <h1 class="rc-hero-title">🎬 Egy videóból komplett tartalomcsomag – percek alatt</h1>
+        <p class="rc-hero-sub">
+            Alakíts át YouTube-leiratot, cikket vagy nyers jegyzetet rövid videós szkriptekké,
+            vágási tippekké, Shorts cím- és leíráscsomaggá, LinkedIn-poszttá, X-szállá és hírlevél-vázlattá.
         </p>
-        <div class="rc-pills">
-            <span class="rc-pill">✨ 6 csatorna-kimenet</span>
-            <span class="rc-pill">🎯 Célközönség sablonok</span>
-            <span class="rc-pill">🔑 BYOK támogatás</span>
-            <span class="rc-pill">📥 .MD & .JSON export</span>
+        <div class="rc-metric-row">
+            <div class="rc-metric-box">
+                <div class="rc-metric-val">6 formátum</div>
+                <div class="rc-metric-lbl">Hook, Szkript, Shorts, LinkedIn, X, Hírlevél</div>
+            </div>
+            <div class="rc-metric-box">
+                <div class="rc-metric-val">8 sablon</div>
+                <div class="rc-metric-lbl">Tech, Shorts, B2B, Podcast, Tutorial, Launch</div>
+            </div>
+            <div class="rc-metric-box">
+                <div class="rc-metric-val">5 nyelv</div>
+                <div class="rc-metric-lbl">Magyar, Angol, Német, Spanyol, Francia</div>
+            </div>
+            <div class="rc-metric-box">
+                <div class="rc-metric-val">BYOK + Export</div>
+                <div class="rc-metric-lbl">Saját kulcs támogatás, .MD és .JSON</div>
+            </div>
         </div>
     </div>
     """,
@@ -145,7 +198,7 @@ if "manual_text_value" not in st.session_state:
     st.session_state.manual_text_value = ""
 
 with st.container(border=True):
-    st.markdown("### 1. Forrás és stílus beállítása")
+    st.markdown("### 🎛️ 1. Forrás, nyelv és célközönség beállítása")
     url_input = st.text_input(
         "YouTube videó URL vagy ID",
         placeholder="https://www.youtube.com/watch?v=...",
@@ -168,7 +221,7 @@ with st.container(border=True):
         )
     with col3:
         preset_key = st.selectbox(
-            "Célközönség sablon",
+            "Célközönség / tartalomsablon",
             options=list(PRESET_MAP.keys()),
             index=0,
             format_func=lambda k: PRESET_MAP[k][0],
@@ -298,7 +351,7 @@ if active:
     res = active["result"]
     st.markdown("")
     with st.container(border=True):
-        st.markdown("### 2. Elkészült Creator Pack")
+        st.markdown("### 📦 2. Elkészült Creator Pack")
         st.success(f"Aktív csomag: **{active['label']}**")
 
         dl1, dl2 = st.columns(2)
