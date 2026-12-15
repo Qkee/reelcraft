@@ -296,7 +296,7 @@ def generate_social_content(
         "- X Thread (x_thread): 4 ütős, önállóan is megálló posztból álló láncolat (1. erős tézis, 2. fő hiba/akadály, 3. gyakorlati megoldás, 4. tömör összegzés + CTA).\n"
         "- Hírlevél-vázlat (newsletter_draft): MINDIG 'Tárgy: [ütős, nem spam-szerű tárgy]' sorral induljon, utána üres sor, majd barátságos megszólítás ('Szia!' vagy 'Szia,'), "
         "rövid bekezdések, 3 számozott gyakorlati pont, és egyetlen tiszta CTA a végén. Ne másolja szó szerint a közösségi posztokat.\n"
-        "- Tényhűség és helyesírás: ne találj ki olyan tényt, árat vagy dátumot, ami nem szerepel a forrásszövegben, és ellenőrizd a hibátlan magyar helyesírást.\n\n"
+        "- Tényhűség, helyesírás és szóismétlés: ne találj ki olyan tényt, árat vagy dátumot, ami nem szerepel a forrásszövegben; ellenőrizd a hibátlan magyar helyesírást (kerüld az elgépeléseket és a túlzottan vulgáris szlengszavakat, ha nem kérték); valamint ne ismételd ugyanazokat a szófordulatokat ('nulláról indul', 'napi ritmus szétesik') minden egyes szekcióban.\n\n"
         f"Forrásszöveg:\n{transcript[:35000]}"
     )
 
