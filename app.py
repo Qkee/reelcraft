@@ -267,7 +267,7 @@ def generate_social_content(
         "- Az ab_hooks mezőbe pontosan 3 eltérő megközelítésű, ütős nyitómondatot írj (1. kíváncsiság/rejtett tanulság, 2. direkt probléma/ajánlat, 3. sztori/helyi vagy közösségi kötődés).\n"
         "- A Facebook és LinkedIn posztok legyenek lendületesek, ízlésesek, figyelemfelkeltők és könnyen átfuthatók: erős, görgetés-megállító első sor, rövid bekezdések, szellős térközök, és beszédes emojik (pl. 🔥, 💡, 📍, 👇) vagy '•' / '▪️' listajelek.\n"
         "- Kerüld a hosszú CSUPA NAGYBETŰS mondatokat és a '**' csillagokat; legfeljebb 1-2 rövid címszót vagy kulcsszót emelj ki ízlésesen.\n"
-        "- Ha a márkaprofilban stílusleírás szerepel (pl. 'tegeződő, barátságos stílus'), azt stílusként alkalmazd, NE írd bele szó szerint a poszt szövegébe.\n"
+        "- A márkaprofil mezőit okosan használd: a Cégnév mezőt használd márkanévként (de ne ismételd minden mondatban), a Profil / leírás és Stílus mezőket csak háttérként és hangnemként alkalmazd (SOHA ne másold be őket szó szerint mondatközi töltelékként), a Cím / Telefon / E-mail / Web adatokat pedig csak oda építsd be, ahol természetes (pl. poszt vége, leírás, hírlevél), ne a rövid videós hookba.\n"
         "- A Facebook poszt záruljon egy konkrét, vitaindító vagy élményre kérdező kérdéssel, és kerülje a sablonos 'Sziasztok!' kezdést.\n"
         "- Ne találj ki olyan tényt, árat vagy dátumot, ami nem szerepel a forrásszövegben.\n\n"
                 "- Rövid videós (Reels, Shorts, TikTok) hookoknál és nyitósoroknál SOHA ne írj percet (pl. \"első három perc\"); mindig másodpercben (pl. első 2-3 másodperc) fogalmazz.\n"
