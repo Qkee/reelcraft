@@ -716,6 +716,27 @@ st.markdown(
                 color: #f8fafc !important;
             }
 
+            
+            div[data-testid="stTextInput"] input,
+            div[data-testid="stTextArea"] textarea,
+            div[data-baseweb="input"] > div,
+            div[data-baseweb="input"] input,
+            div[data-baseweb="textarea"] > div,
+            div[data-baseweb="textarea"] textarea,
+            div[data-baseweb="select"] > div {
+                background-color: rgba(15, 23, 42, 0.92) !important;
+                background: rgba(15, 23, 42, 0.92) !important;
+                color: #f8fafc !important;
+                border-color: rgba(148, 163, 184, 0.35) !important;
+            }
+            div[data-testid="stTextInput"] input::placeholder,
+            div[data-testid="stTextArea"] textarea::placeholder,
+            div[data-baseweb="input"] input::placeholder,
+            div[data-baseweb="textarea"] textarea::placeholder {
+                color: rgba(203, 213, 225, 0.68) !important;
+                opacity: 1 !important;
+            }
+
             </style>
     """,
     unsafe_allow_html=True,
