@@ -492,14 +492,31 @@ def _break_lines_readable(val: object, paragraph_mode: bool = False) -> str:
     s = str(val or "").strip()
     if not s:
         return ""
-    out_lines = []
-    for raw_line in s.splitlines():
-        line = raw_line.strip()
-        if not line:
+
+    # Tárgy: sor kiemelese a hirlevel elejere, ha belul szerepel
+    subject_line = ""
+    subj_match = re.search(r"(?:^|\n)\s*(Tárgy:|Subject:)\s*(.+)", s, flags=re.IGNORECASE)
+    if subj_match:
+        prefix_lbl = subj_match.group(1).strip()
+        subj_val = subj_match.group(2).strip()
+        subject_line = f"**{prefix_lbl}** {subj_val}"
+        s = (s[:subj_match.start()] + s[subj_match.end():]).strip()
+
+    # Elvalaszto a mondatok/bekezdesek kozott
+    sep = "\n\n" if paragraph_mode else "  \n"
+    raw_lines = [ln.strip() for ln in s.splitlines() if ln.strip()]
+
+    formatted_parts = []
+    for line in raw_lines:
+        is_list = line.startswith(("-", "*", "•")) or (
+            len(line) > 2 and line[0].isdigit() and line[1:3] in (". ", ") ")
+        )
+        if is_list:
+            formatted_parts.append(line)
             continue
-        if line.startswith(("-", "*", "•")) or (len(line) > 2 and line[0].isdigit() and line[1:3] in (". ", ") ")):
-            out_lines.append(line)
-            continue
+
+        # Mondatvegi irasjelek menti szetbontas
+        sentences = []
         buf = []
         i = 0
         n = len(line)
@@ -509,16 +526,28 @@ def _break_lines_readable(val: object, paragraph_mode: bool = False) -> str:
             if ch in ".!?" and (i + 1 == n or line[i + 1] == " "):
                 piece = "".join(buf).strip()
                 if piece and not (len(piece) <= 3 and piece[:-1].isdigit()):
-                    out_lines.append(piece)
+                    sentences.append(piece)
                     buf = []
             i += 1
         if buf:
             tail = "".join(buf).strip()
             if tail:
-                out_lines.append(tail)
-    sep = "\n\n" if paragraph_mode else "  \n"
-    return sep.join(out_lines)
+                sentences.append(tail)
 
+        # Ha az utolso mondat egy rovid email/elerhetoseg, osszefuzzuk az elotte levo mondattal
+        merged = []
+        for sent in sentences:
+            if merged and len(sent) <= 45 and "@" in sent and not sent.lower().startswith(("írj ", "elérhetőség:", "kapcsolat:")):
+                merged[-1] = f"{merged[-1]} {sent}"
+            else:
+                merged.append(sent)
+
+        formatted_parts.append(sep.join(merged))
+
+    body = "\n\n".join(formatted_parts)
+    if subject_line:
+        return f"{subject_line}\n\n{body}".strip()
+    return body
 
 def _hydrate_history_from_db(email: str) -> list[dict]:
     items: list[dict] = []
