@@ -611,15 +611,14 @@ st.markdown(
     <style>
     /* ReelCraft – Modern Creator Studio (egységes, világos, magas kontrasztú UI) */
     .stApp {
-        background: #ffffff !important;
-        background-color: #ffffff !important;
+        background: linear-gradient(135deg, #e8eefc 0%, #f5f7fc 48%, #dff1fc 100%) !important;
         color: #0f172a !important;
         font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     [data-testid="stSidebar"] {
-        background-color: #ffffff !important;
-        border-right: 1px solid #e2e8f0 !important;
+        background: linear-gradient(180deg, #f8faff 0%, #eef2ff 100%) !important;
+        border-right: 1px solid #dbe4f3 !important;
     }
 
     .stApp h1, .stApp h2, .stApp h3, .stApp h4,
@@ -697,21 +696,21 @@ st.markdown(
         color: #475569 !important;
     }
 
-    /* Kártyák és expanderek */
+    /* Kártyák és expanderek – finom modern színátmenettel */
     [data-testid="stVerticalBlockBorderWrapper"] {
-        background-color: #ffffff !important;
-        border: 1px solid #e2e8f0 !important;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(241, 245, 254, 0.90) 100%) !important;
+        border: 1px solid #dbe3f4 !important;
         border-radius: 16px !important;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+        box-shadow: 0 6px 20px -8px rgba(30, 41, 59, 0.08) !important;
     }
 
     [data-testid="stExpander"],
     [data-testid="stExpander"] > details,
     [data-testid="stExpander"] summary,
     [data-testid="stExpander"] [data-testid="stExpanderDetails"] {
-        background-color: #ffffff !important;
+        background: linear-gradient(180deg, #ffffff 0%, #f4f7fe 100%) !important;
         color: #0f172a !important;
-        border-color: #e2e8f0 !important;
+        border-color: #dbe3f4 !important;
         border-radius: 12px !important;
     }
 
