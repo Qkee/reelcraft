@@ -783,31 +783,7 @@ elif current_user:
             except Exception as bp_err:
                 render_sidebar_card(f"⚠️ {bp_err}", "rose")
     st.divider()
-    with st.sidebar.expander(t['api_box_title'], expanded=False):
-        is_pro_account = current_user.get("plan") == "pro"
-        used_count = int(current_user.get("free_uses", 0))
-
-        if is_pro_account:
-            render_sidebar_card(t["pro_active"], "emerald", container=st)
-        else:
-            render_sidebar_card(t["free_status"].format(used=used_count, limit=FREE_TRIAL_LIMIT), "indigo", container=st)
-            pro_code_input = st.text_input(
-                t["pro_code_label"],
-                type="password",
-                placeholder=t["pro_code_placeholder"],
-                key="pro_code_widget",
-            ).strip()
-            if st.button(t["pro_activate_btn"], use_container_width=True):
-                if pro_code_input and (redeem_promo_code(pro_code_input) or pro_code_input.upper() in {c.upper() for c in get_valid_pro_codes()}):
-                    try:
-                        upgrade_user_to_pro(current_user["email"])
-                        st.rerun()
-                    except Exception as up_err:
-                        render_sidebar_card(f"⚠️ {up_err}", "rose", container=st)
-                else:
-                    render_sidebar_card(t["pro_invalid"], "rose", container=st)
-
-    st.divider()
+    st.sidebar.divider()
     with st.sidebar.expander(t['hist_title'], expanded=False):
         if st.session_state.history:
             labels = [item["label"] for item in st.session_state.history]
@@ -853,6 +829,33 @@ elif current_user:
                         render_sidebar_card(f"⚠️ {d_err}", "rose", container=st)
         else:
             render_sidebar_card(t["hist_empty"], "indigo", container=st)
+
+    st.sidebar.divider()
+    with st.sidebar.expander(t['api_box_title'], expanded=False):
+        is_pro_account = current_user.get("plan") == "pro"
+        used_count = int(current_user.get("free_uses", 0))
+
+        if is_pro_account:
+            render_sidebar_card(t["pro_active"], "emerald", container=st)
+        else:
+            render_sidebar_card(t["free_status"].format(used=used_count, limit=FREE_TRIAL_LIMIT), "indigo", container=st)
+            pro_code_input = st.text_input(
+                t["pro_code_label"],
+                type="password",
+                placeholder=t["pro_code_placeholder"],
+                key="pro_code_widget",
+            ).strip()
+            if st.button(t["pro_activate_btn"], use_container_width=True):
+                if pro_code_input and (redeem_promo_code(pro_code_input) or pro_code_input.upper() in {c.upper() for c in get_valid_pro_codes()}):
+                    try:
+                        upgrade_user_to_pro(current_user["email"])
+                        st.rerun()
+                    except Exception as up_err:
+                        render_sidebar_card(f"⚠️ {up_err}", "rose", container=st)
+                else:
+                    render_sidebar_card(t["pro_invalid"], "rose", container=st)
+
+    st.divider()
 
 else:
     auth_tab_login, auth_tab_reg = st.sidebar.tabs([t["tab_login"], t["tab_register"]])
