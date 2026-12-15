@@ -99,13 +99,13 @@ def generate_social_content(
     last_error: Exception | None = None
 
     for model_name in models_to_try:
-        for attempt in range(3):
+        for attempt in range(5):
             try:
                 return _call_model(client, model_name, prompt)
             except genai_errors.APIError as err:
                 last_error = err
                 if err.code in (429, 500, 503, 504):
-                    time.sleep(1.5 * (attempt + 1))
+                    time.sleep(2.5 * (attempt + 1))
                     continue
                 raise
             except Exception as err:
