@@ -14,12 +14,12 @@ from app import (
 load_dotenv()
 
 UI_LANG_MAP = {
-    "hu": "Magyar",
-    "en": "English",
-    "es": "Español",
-    "fr": "Français",
-    "de": "Deutsch",
-    "pt": "Português",
+    "hu": ("🇭🇺", "Magyar"),
+    "en": ("🇬🇧", "English"),
+    "es": ("🇪🇸", "Español"),
+    "fr": ("🇫🇷", "Français"),
+    "de": ("🇩🇪", "Deutsch"),
+    "pt": ("🇧🇷", "Português"),
 }
 
 UI_TEXTS = {
@@ -36,7 +36,7 @@ UI_TEXTS = {
         "m3_lbl": "Felületi és kimeneti nyelvi támogatás",
         "m4_val": "BYOK + Export",
         "m4_lbl": "Saját kulcs támogatás, .MD és .JSON",
-        "ui_lang_label": "Felület nyelve (UI)",
+        "ui_lang_label": "🌐 Language / Felület nyelve",
         "step1_title": "🎛️ 1. Forrás, nyelv és célközönség beállítása",
         "url_label": "YouTube videó URL vagy ID",
         "url_placeholder": "https://www.youtube.com/watch?v=...",
@@ -96,7 +96,7 @@ UI_TEXTS = {
         "m3_lbl": "UI language switcher + output languages",
         "m4_val": "BYOK + Export",
         "m4_lbl": "Bring your own key, .MD and .JSON export",
-        "ui_lang_label": "Interface language (UI)",
+        "ui_lang_label": "🌐 Language / Interface language",
         "step1_title": "🎛️ 1. Source, language & audience setup",
         "url_label": "YouTube video URL or ID",
         "url_placeholder": "https://www.youtube.com/watch?v=...",
@@ -156,7 +156,7 @@ UI_TEXTS = {
         "m3_lbl": "Idioma de interfaz y de salida",
         "m4_val": "BYOK + Export",
         "m4_lbl": "Tu propia clave, exportación .MD y .JSON",
-        "ui_lang_label": "Idioma de la interfaz (UI)",
+        "ui_lang_label": "🌐 Language / Idioma de la interfaz",
         "step1_title": "🎛️ 1. Fuente, idioma y audiencia",
         "url_label": "URL o ID de video de YouTube",
         "url_placeholder": "https://www.youtube.com/watch?v=...",
@@ -216,7 +216,7 @@ UI_TEXTS = {
         "m3_lbl": "Langue de l’interface et de sortie",
         "m4_val": "BYOK + Export",
         "m4_lbl": "Votre propre clé, export .MD et .JSON",
-        "ui_lang_label": "Langue de l’interface (UI)",
+        "ui_lang_label": "🌐 Language / Langue de l’interface",
         "step1_title": "🎛️ 1. Source, langue et audience",
         "url_label": "URL ou ID de la vidéo YouTube",
         "url_placeholder": "https://www.youtube.com/watch?v=...",
@@ -276,7 +276,7 @@ UI_TEXTS = {
         "m3_lbl": "Oberflächen- und Ausgabesprache",
         "m4_val": "BYOK + Export",
         "m4_lbl": "Eigener API-Key, .MD- und .JSON-Export",
-        "ui_lang_label": "Sprache der Oberfläche (UI)",
+        "ui_lang_label": "🌐 Language / Sprache der Oberfläche",
         "step1_title": "🎛️ 1. Quelle, Sprache & Zielgruppe festlegen",
         "url_label": "YouTube-Video-URL oder -ID",
         "url_placeholder": "https://www.youtube.com/watch?v=...",
@@ -336,7 +336,7 @@ UI_TEXTS = {
         "m3_lbl": "Idioma da interface e da saída",
         "m4_val": "BYOK + Export",
         "m4_lbl": "Sua própria chave, exportação .MD e .JSON",
-        "ui_lang_label": "Idioma da interface (UI)",
+        "ui_lang_label": "🌐 Language / Idioma da interface",
         "step1_title": "🎛️ 1. Fonte, idioma e público-alvo",
         "url_label": "URL ou ID do vídeo do YouTube",
         "url_placeholder": "https://www.youtube.com/watch?v=...",
@@ -450,11 +450,25 @@ st.markdown(
             background: transparent;
         }
         [data-testid="stSidebar"] {
-            background: linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 27, 75, 0.96) 100%);
-            color: #f8fafc;
+            background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
         }
-        [data-testid="stSidebar"] * {
-            color: #f8fafc;
+        [data-testid="stSidebar"] h1,
+        [data-testid="stSidebar"] h2,
+        [data-testid="stSidebar"] h3,
+        [data-testid="stSidebar"] label,
+        [data-testid="stSidebar"] .stCaption,
+        [data-testid="stSidebar"] p {
+            color: #f8fafc !important;
+        }
+        [data-testid="stSidebar"] [data-testid="stAlert"] {
+            background-color: rgba(30, 41, 59, 0.92) !important;
+            border: 1px solid rgba(148, 163, 184, 0.35) !important;
+            color: #f1f5f9 !important;
+        }
+        [data-testid="stSidebar"] [data-testid="stAlert"] p,
+        [data-testid="stSidebar"] [data-testid="stAlert"] span,
+        [data-testid="stSidebar"] [data-testid="stAlert"] div {
+            color: #f1f5f9 !important;
         }
         .block-container {
             padding-top: 1.4rem;
@@ -532,7 +546,7 @@ st.markdown(
         }
         div[data-testid="stVerticalBlockBorderWrapper"] {
             border-radius: 18px !important;
-            background: rgba(255, 255, 255, 0.86) !important;
+            background: rgba(255, 255, 255, 0.88) !important;
             backdrop-filter: blur(8px) !important;
             border-color: rgba(124, 58, 237, 0.22) !important;
             box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06) !important;
@@ -562,13 +576,13 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-top_lang_col, _ = st.columns([1.4, 3.6])
+top_lang_col, _ = st.columns([1.6, 3.4])
 with top_lang_col:
     chosen_ui = st.selectbox(
         t["ui_lang_label"],
         options=list(UI_LANG_MAP.keys()),
         index=list(UI_LANG_MAP.keys()).index(st.session_state.ui_lang),
-        format_func=lambda code: f"{UI_LANG_MAP[code]} ({code.upper()})",
+        format_func=lambda code: f"{UI_LANG_MAP[code][0]}  {UI_LANG_MAP[code][1]} ({code.upper()})",
         key="ui_lang_selector",
     )
     if chosen_ui != st.session_state.ui_lang:
