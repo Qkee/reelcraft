@@ -384,12 +384,12 @@ def _format_brand_profile(data: dict) -> str:
 
 
 def render_sidebar_card(text: str, accent: str = "indigo", container=None) -> None:
-    borders = {
-        "indigo": ("rgba(30, 41, 59, 0.92)", "rgba(167, 139, 250, 0.35)"),
-        "emerald": ("rgba(6, 78, 59, 0.78)", "rgba(52, 211, 153, 0.45)"),
-        "rose": ("rgba(127, 29, 29, 0.78)", "rgba(248, 113, 113, 0.45)"),
+    accents = {
+        "indigo": ("rgba(99, 102, 241, 0.16)", "rgba(129, 140, 248, 0.45)"),
+        "emerald": ("rgba(16, 185, 129, 0.16)", "rgba(52, 211, 153, 0.45)"),
+        "rose": ("rgba(244, 63, 94, 0.16)", "rgba(251, 113, 133, 0.45)"),
     }
-    bg, border = borders.get(accent, borders["indigo"])
+    bg, border = accents.get(accent, accents["indigo"])
     target = container if container is not None else st.sidebar
     target.markdown(
         f"""
@@ -407,8 +407,6 @@ def render_sidebar_card(text: str, accent: str = "indigo", container=None) -> No
         """,
         unsafe_allow_html=True,
     )
-
-
 def is_admin_user(email: str | None) -> bool:
     if not email:
         return False
@@ -611,79 +609,120 @@ st.set_page_config(page_title=t["page_title"], page_icon="🎬", layout="wide")
 st.markdown(
     """
     <style>
-    /* Egységes, világos, magas kontrasztú ReelCraft UI */
+    :root {
+        --bg-app: #0b1120;
+        --bg-sidebar: #0f172a;
+        --bg-surface: #111827;
+        --bg-elevated: #1e293b;
+        --border-subtle: rgba(148, 163, 184, 0.20);
+        --border-strong: rgba(129, 140, 248, 0.45);
+        --text-primary: #f8fafc;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+        --accent: #6366f1;
+        --accent-hover: #4f46e5;
+    }
+
     .stApp {
-        background-color: #f8fafc !important;
-        color: #0f172a !important;
+        background: radial-gradient(circle at 15% 0%, #172038 0%, var(--bg-app) 55%) !important;
+        color: var(--text-primary) !important;
     }
 
     [data-testid="stSidebar"] {
-        background-color: #f1f5f9 !important;
-        border-right: 1px solid #e2e8f0 !important;
+        background-color: var(--bg-sidebar) !important;
+        border-right: 1px solid var(--border-subtle) !important;
     }
 
-    [data-testid="stSidebar"] *,
-    .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp p, .stApp label, .stApp .stMarkdown {
-        color: #0f172a !important;
+    .stApp h1, .stApp h2, .stApp h3, .stApp h4,
+    .stApp p, .stApp label, .stApp span, .stApp div,
+    [data-testid="stSidebar"] * {
+        color: var(--text-primary);
     }
 
-    .stCaption, [data-testid="stCaptionContainer"] * {
-        color: #475569 !important;
+    .stCaption, [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] * {
+        color: var(--text-muted) !important;
     }
 
-    /* Expanderek egységes világos stílusa */
+    /* Konténer kártyák */
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        background-color: rgba(17, 24, 39, 0.85) !important;
+        border: 1px solid var(--border-subtle) !important;
+        border-radius: 14px !important;
+    }
+
+    /* Expanderek */
     [data-testid="stExpander"],
     [data-testid="stExpander"] > details,
     [data-testid="stExpander"] summary,
     [data-testid="stExpander"] [data-testid="stExpanderDetails"] {
-        background-color: #ffffff !important;
-        color: #0f172a !important;
-        border-color: #cbd5e1 !important;
+        background-color: var(--bg-surface) !important;
+        color: var(--text-primary) !important;
+        border-color: var(--border-subtle) !important;
+        border-radius: 12px !important;
     }
 
-    [data-testid="stExpander"] summary * {
-        color: #0f172a !important;
+    [data-testid="stExpander"] summary:hover {
+        background-color: var(--bg-elevated) !important;
     }
 
-    /* Beviteli mezők és selectboxok */
+    /* Beviteli mezők, szövegmezők, lenyílók */
     input, textarea,
     [data-baseweb="input"] > div,
     [data-baseweb="textarea"] > div,
-    [data-baseweb="select"] > div {
-        background-color: #ffffff !important;
-        color: #0f172a !important;
-        border-color: #cbd5e1 !important;
+    [data-baseweb="select"] > div,
+    [data-baseweb="popover"] > div {
+        background-color: var(--bg-elevated) !important;
+        color: var(--text-primary) !important;
+        border: 1px solid var(--border-subtle) !important;
+        border-radius: 10px !important;
     }
 
     input::placeholder, textarea::placeholder {
-        color: #64748b !important;
+        color: var(--text-muted) !important;
         opacity: 1 !important;
     }
 
-    /* Gombok: garantált olvasható kontraszt (nincs fehér alapon fehér szöveg) */
+    /* Gombok és letöltés gombok */
     .stButton > button,
     .stDownloadButton > button,
     [data-testid="baseButton-secondary"],
     [data-testid="baseButton-primary"] {
-        background-color: #ffffff !important;
-        color: #0f172a !important;
-        border: 1px solid #cbd5e1 !important;
+        background-color: var(--bg-elevated) !important;
+        color: var(--text-primary) !important;
+        border: 1px solid var(--border-strong) !important;
+        border-radius: 10px !important;
         font-weight: 600 !important;
+        transition: all 0.15s ease !important;
     }
 
     .stButton > button *,
     .stDownloadButton > button * {
-        color: #0f172a !important;
+        color: var(--text-primary) !important;
     }
 
     .stButton > button:hover,
     .stDownloadButton > button:hover {
-        background-color: #f1f5f9 !important;
-        border-color: #94a3b8 !important;
-        color: #0f172a !important;
+        background-color: var(--accent) !important;
+        border-color: var(--accent) !important;
+        color: #ffffff !important;
     }
 
-    /* Kimeneti / kódblokkok: világos kártya + sötét szöveg + sortörés */
+    .stButton > button:hover *,
+    .stDownloadButton > button:hover * {
+        color: #ffffff !important;
+    }
+
+    /* Fülek (tabs) */
+    button[data-baseweb="tab"] {
+        color: var(--text-secondary) !important;
+    }
+
+    button[data-baseweb="tab"][aria-selected="true"] {
+        color: var(--text-primary) !important;
+        border-bottom-color: var(--accent) !important;
+    }
+
+    /* Kimeneti és kódblokkok: egységes felület + sortörés */
     div[data-testid="stCode"],
     div[data-testid="stCode"] > div,
     div[data-testid="stCode"] pre,
@@ -697,9 +736,9 @@ st.markdown(
     .stCodeBlock code span,
     pre,
     code {
-        background-color: #f1f5f9 !important;
-        background: #f1f5f9 !important;
-        color: #0f172a !important;
+        background-color: #090e1a !important;
+        background: #090e1a !important;
+        color: #f1f5f9 !important;
         white-space: pre-wrap !important;
         word-break: break-word !important;
         overflow-wrap: anywhere !important;
@@ -707,8 +746,8 @@ st.markdown(
 
     div[data-testid="stCode"],
     .stCodeBlock {
-        border: 1px solid #cbd5e1 !important;
-        border-radius: 10px !important;
+        border: 1px solid var(--border-subtle) !important;
+        border-radius: 12px !important;
     }
 </style>
     """,
