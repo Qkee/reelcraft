@@ -93,16 +93,32 @@ class SocialOutputs(BaseModel):
     )
 
 
+def detect_source_platform(url_or_id: str) -> str:
+    raw = url_or_id.strip().lower()
+    if not raw:
+        return "manual"
+    if "youtube.com" in raw or "youtu.be" in raw or (len(raw) == 11 and "/" not in raw and "?" not in raw):
+        return "youtube"
+    if "tiktok.com" in raw:
+        return "tiktok"
+    if "instagram.com" in raw:
+        return "instagram"
+    if "facebook.com" in raw or "fb.watch" in raw:
+        return "facebook"
+    return "link"
+
+
 def extract_video_id(url_or_id: str) -> str:
     value = url_or_id.strip()
     if len(value) == 11 and "/" not in value and "?" not in value:
         return value
-    parsed = urlparse(value)
-    if parsed.hostname in ("youtu.be", "www.youtu.be"):
+    parsed = urlparse(value if "://" in value else f"https://{value}")
+    host = (parsed.hostname or "").lower()
+    if host in ("youtu.be", "www.youtu.be"):
         vid = parsed.path.lstrip("/").split("/")[0]
         if len(vid) == 11:
             return vid
-    if parsed.hostname and "youtube.com" in parsed.hostname:
+    if "youtube.com" in host:
         if parsed.path == "/watch":
             vid = parse_qs(parsed.query).get("v", [""])[0]
             if len(vid) == 11:
@@ -112,7 +128,15 @@ def extract_video_id(url_or_id: str) -> str:
                 vid = parsed.path[len(prefix):].split("/")[0]
                 if len(vid) == 11:
                     return vid
-    raise ValueError(f"Nem sikerült érvényes YouTube videó ID-t kinyerni ebből: {url_or_id}")
+
+    platform = detect_source_platform(value)
+    slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", parsed.path.strip("/"))[:28].strip("_")
+    if slug:
+        return f"{platform}_{slug}"
+    if host:
+        clean_host = re.sub(r"[^a-zA-Z0-9_-]+", "_", host)[:24].strip("_")
+        return f"{platform}_{clean_host}"
+    return platform
 
 
 def _fetch_youtube_oembed_fallback(video_id: str) -> str:
@@ -131,41 +155,77 @@ def _fetch_youtube_oembed_fallback(video_id: str) -> str:
     return " — ".join(parts)
 
 
-def get_transcript(video_id: str) -> str:
-    ytt_api = YouTubeTranscriptApi()
-    try:
-        transcript = ytt_api.fetch(video_id, languages=["hu", "en", "de", "es", "fr", "pt"])
-        lines = [snippet.text.strip() for snippet in transcript if snippet.text.strip()]
-        joined = " ".join(lines).strip()
-        if joined:
-            return joined
-    except Exception:
-        pass
+def _fetch_generic_oembed_fallback(source_url: str) -> str:
+    clean_url = source_url.strip()
+    if not clean_url.startswith(("http://", "https://")):
+        return ""
+    lower = clean_url.lower()
+    endpoint = ""
+    if "tiktok.com" in lower:
+        endpoint = f"https://www.tiktok.com/oembed?url={urllib.parse.quote(clean_url, safe='')}"
+    elif "instagram.com" in lower:
+        endpoint = f"https://api.instagram.com/oembed/?url={urllib.parse.quote(clean_url, safe='')}"
+    if not endpoint:
+        return ""
+    req = urllib.request.Request(endpoint, headers={"User-Agent": "Mozilla/5.0"}, method="GET")
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+    title = str(data.get("title", "")).strip()
+    author = str(data.get("author_name", "")).strip()
+    parts = [p for p in [title, f"Szerző: {author}" if author else ""] if p]
+    return " — ".join(parts)
 
-    try:
-        transcript_list = ytt_api.list(video_id)
-        first_transcript = next(iter(transcript_list))
-        transcript = first_transcript.fetch()
-        lines = [snippet.text.strip() for snippet in transcript if snippet.text.strip()]
-        joined = " ".join(lines).strip()
-        if joined:
-            return joined
-    except Exception:
-        pass
 
-    fallback_meta = ""
-    try:
-        fallback_meta = _fetch_youtube_oembed_fallback(video_id)
-    except Exception:
+def get_transcript(video_id: str, raw_source: str = "") -> str:
+    platform = detect_source_platform(raw_source or video_id)
+    if platform == "youtube" and len(video_id) == 11:
+        ytt_api = YouTubeTranscriptApi()
+        try:
+            transcript = ytt_api.fetch(video_id, languages=["hu", "en", "de", "es", "fr", "pt"])
+            lines = [snippet.text.strip() for snippet in transcript if snippet.text.strip()]
+            joined = " ".join(lines).strip()
+            if joined:
+                return joined
+        except Exception:
+            pass
+
+        try:
+            transcript_list = ytt_api.list(video_id)
+            first_transcript = next(iter(transcript_list))
+            transcript = first_transcript.fetch()
+            lines = [snippet.text.strip() for snippet in transcript if snippet.text.strip()]
+            joined = " ".join(lines).strip()
+            if joined:
+                return joined
+        except Exception:
+            pass
+
         fallback_meta = ""
+        try:
+            fallback_meta = _fetch_youtube_oembed_fallback(video_id)
+        except Exception:
+            fallback_meta = ""
 
-    if fallback_meta:
-        raise RuntimeError(
-            f"Could not retrieve a transcript from cloud IP (video found: {fallback_meta}). "
-            "Paste the video transcript or your own notes in manual text."
-        )
+        if fallback_meta:
+            raise RuntimeError(
+                f"Could not retrieve a transcript from cloud IP (video found: {fallback_meta}). "
+                "Paste the video transcript or your own notes in manual text."
+            )
+        raise RuntimeError("Could not retrieve a transcript from cloud IP.")
 
-    raise RuntimeError("Could not retrieve a transcript from cloud IP.")
+    meta_text = ""
+    try:
+        meta_text = _fetch_generic_oembed_fallback(raw_source)
+    except Exception:
+        meta_text = ""
+
+    if meta_text and len(meta_text) >= 15:
+        return meta_text
+
+    raise RuntimeError(
+        f"A(z) {platform.upper()} linkből automatikusan nem érhető el teljes felirat/szöveg. "
+        "Másold be a videó szövegét, leírását vagy a saját jegyzeteidet a kézi forrásmezőbe!"
+    )
 
 
 def _resolve_api_key(override_key: str = "") -> str:

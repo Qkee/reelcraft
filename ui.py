@@ -68,8 +68,8 @@ UI_TEXTS = {
         "logout_btn": "Kijelentkezés",
         "login_required": "🔐 A generáláshoz jelentkezz be vagy regisztrálj a bal oldali sávban (ingyenes fiókkal 2 próba jár)!",
         "step1_title": "🎛️ 1. Forrás, nyelv és célközönség beállítása",
-        "url_label": "YouTube videó URL vagy ID",
-        "url_placeholder": "https://www.youtube.com/watch?v=...",
+        "url_label": "Videó URL (YouTube, TikTok, Instagram, Facebook) vagy ID",
+        "url_placeholder": "YouTube, TikTok, Reels vagy Facebook link (vagy hagyd üresen és írj kézi szöveget)",
         "tone_label": "Hangnem",
         "out_lang_label": "Kimeneti nyelv",
         "preset_label": "Célközönség / tartalomsablon",
@@ -159,8 +159,8 @@ UI_TEXTS = {
         "logout_btn": "Log Out",
         "login_required": "🔐 Please log in or create a free account in the left sidebar to generate (includes 2 free trials)!",
         "step1_title": "🎛️ 1. Source, language & audience setup",
-        "url_label": "YouTube video URL or ID",
-        "url_placeholder": "https://www.youtube.com/watch?v=...",
+        "url_label": "Video URL (YouTube, TikTok, Instagram, Facebook) or ID",
+        "url_placeholder": "YouTube, TikTok, Reels vagy Facebook link (vagy hagyd üresen és írj kézi szöveget)",
         "tone_label": "Tone",
         "out_lang_label": "Output language",
         "preset_label": "Audience / content preset",
@@ -832,7 +832,7 @@ if run_clicked:
                         transcript = manual_text.strip()
                     else:
                         source_id = extract_video_id(url_input)
-                        transcript = get_transcript(source_id)
+                        transcript = get_transcript(source_id, raw_source=url_input)
 
                     if not transcript.strip():
                         raise ValueError(t["warn_empty_text"])
