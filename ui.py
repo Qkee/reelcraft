@@ -21,6 +21,15 @@ PRESET_MAP = {
     "podcast_clip": ("Podcast / interjú kivonat", "Beszélgetős, emberközeli, kiemelve a legütősebb gondolatokat és idézeteket."),
 }
 
+SAMPLE_TRANSCRIPT = (
+    "Sokan hiszik, hogy a legolcsóbb külföldi csodagép azonnal kiváltja a bevált eszközt, "
+    "pedig a gyakorlatban hamar kiderülnek a kompromisszumok: a gagyi anyagminőség, a pontatlan "
+    "ígéretek vagy a gyenge teljesítmény. Ugyanakkor ha okosan nézzük meg, mit kapunk a pénzünkért, "
+    "és hol van a valós értékhatár, akkor tisztán látjuk, mikor érdemes spórolni, és mikor éri meg "
+    "a minőségre és megbízhatóságra tenni. A legfontosabb tanulság mindig az, hogy ne a hangzatos "
+    "marketingre dőljünk be, hanem a tényleges használati értékre és a rejtett buktatókra."
+)
+
 
 def build_markdown(source_id: str, tone_slug: str, lang_slug: str, result: SocialOutputs) -> str:
     cues_md = "\n".join(f"- {cue}" for cue in result.visual_cues)
@@ -47,6 +56,8 @@ if "active_item" not in st.session_state:
     st.session_state.active_item = None
 if "show_advanced" not in st.session_state:
     st.session_state.show_advanced = False
+if "manual_text_value" not in st.session_state:
+    st.session_state.manual_text_value = ""
 
 url_input = st.text_input(
     "YouTube videó URL vagy ID",
@@ -89,11 +100,18 @@ with st.expander("⚙️ Haladó beállítások (kézi szöveg / saját Gemini A
         "2. Kattints a **Get API key** menüpontra, és hozz létre egy új kulcsot.\n"
         "3. Illeszd be az alábbi mezőbe (így a saját kvótádat használod, extra közvetítői díj nélkül)."
     )
+    if st.button("🧪 Mintaforrás betöltése a kézi szövegmezőbe"):
+        st.session_state.manual_text_value = SAMPLE_TRANSCRIPT
+        st.rerun()
+
     manual_text = st.text_area(
         "Kézi leirat vagy forrásszöveg (YouTube-blokk vagy hiányzó felirat esetén ezt használja)",
+        value=st.session_state.manual_text_value,
         height=150,
         placeholder="Másold be ide a YouTube videó leiratát, cikkét vagy jegyzeteit...",
     )
+    st.session_state.manual_text_value = manual_text
+
     custom_api_key = st.text_input(
         "Saját Gemini API kulcs (BYOK)",
         type="password",
@@ -108,7 +126,7 @@ if st.button("🚀 Creator Pack generálása", type="primary"):
         try:
             with st.spinner("Forrás elemzése és teljes Creator Pack felépítése..."):
                 if has_manual:
-                    source_id = extract_video_id(url_input) if has_url else "manual_input"
+                    source_id = extract_video_id(url_input) if has_url else "demo_or_manual"
                     transcript = manual_text.strip()
                 else:
                     source_id = extract_video_id(url_input)
@@ -156,7 +174,7 @@ if st.button("🚀 Creator Pack generálása", type="primary"):
                 st.session_state.show_advanced = True
                 st.warning(
                     "A felhős szerverről most nem sikerült automatikusan lekérni a YouTube-feliratot (a YouTube gyakran korlátozza a felhős IP-kéréseket). "
-                    "Nyisd meg a lent kinyílt **Haladó beállítások** részt, másold be a videó leiratát vagy saját szövegét, és indítsd újra a generálást!"
+                    "Nyisd meg a lent kinyílt **Haladó beállítások** részt, kattints a **Mintaforrás betöltése** gombra vagy másold be a saját szövegedet, és indítsd újra a generálást!"
                 )
             else:
                 st.error(

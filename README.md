@@ -1,17 +1,16 @@
-﻿# ReelCraft
+﻿# ReelCraft – Creator Pack
 
-AI-alapú tartalom-újrageneráló eszköz YouTube-videók leiratából vagy saját forrásszövegből.
+AI-alapú tartalom-újrageneráló alkalmazás videóleiratokból, cikkekből és jegyzetekből.
 
-## Kimenetek
-- TikTok / Reels Hook
-- TikTok / Reels Szkript
-- Vágási / vizuális tippek
-- LinkedIn Poszt
-- X Thread
+## Mit generál egyetlen forrásból?
+- **TikTok / Reels:** figyelemfelkeltő hook, 30–45 mp-es szkript és vágási/vizuális tippek
+- **YouTube Shorts:** rövid videós címötletek és leírás hashtagekkel
+- **LinkedIn:** strukturált, publikálásra kész poszt
+- **X Thread:** sorszámozott bejegyzéssorozat
+- **Hírlevél-vázlat:** tömör, értékadó hírlevél-tervezet
+- **Export:** egyben másolható Markdown csomag, valamint `.md` és `.json` letöltés
 
-A generált anyagok az outputs/ mappába mentődnek .json és .md formátumban.
-
-## Indítás
-1. Környezet aktiválása: .\.venv\Scripts\Activate.ps1
-2. Webes felület: python -m streamlit run ui.py
-3. Parancssoros mód: python app.py
+## Használat (BYOK + kézi szöveg támogatás)
+1. Nyisd meg az alkalmazást, válaszd ki a **hangnemet**, a **nyelvet** és a **célközönség sablont**.
+2. Add meg a YouTube videó URL-jét/ID-ját, vagy illessz be kézi leiratot/szöveget a **Haladó beállítások** alatt (felhős YouTube-feliratblokk esetén a kézi szöveg azonnal áthidalja a lekérést).
+3. Igény esetén add meg a saját **Gemini API kulcsodat (BYOK)** a Haladó beállításoknál.
