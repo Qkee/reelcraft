@@ -452,21 +452,6 @@ st.set_page_config(page_title=t["page_title"], page_icon="🎬", layout="wide")
 
 
 
-_logo_uri = _get_logo_data_uri()
-if _logo_uri:
-    st.markdown(
-        f"""
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:0.85rem;">
-            <img src="{_logo_uri}" alt="ReelCraft Logo"
-                 style="width:52px;height:52px;object-fit:cover;border-radius:14px;box-shadow:0 8px 20px rgba(79,70,229,0.25);" />
-            <div>
-                <div style="font-weight:800;font-size:1.15rem;line-height:1.15;letter-spacing:-0.01em;">ReelCraft</div>
-                <div style="font-size:0.78rem;opacity:0.72;font-weight:600;">AI CREATOR STUDIO</div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
 st.markdown(
     """
     <style>
