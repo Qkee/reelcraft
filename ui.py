@@ -305,6 +305,60 @@ def _parse_session_token(token: str) -> str | None:
     return None
 
 
+def _parse_brand_profile(raw: str) -> dict:
+    data = {"name": "", "desc": "", "address": "", "phone": "", "contact": "", "extra": ""}
+    s = (raw or "").strip()
+    if not s:
+        return data
+    prefix_map = {
+        "cégnév:": "name",
+        "márkanév:": "name",
+        "brand:": "name",
+        "profil:": "desc",
+        "leírás:": "desc",
+        "profile:": "desc",
+        "cím:": "address",
+        "address:": "address",
+        "telefon:": "phone",
+        "phone:": "phone",
+        "e-mail / web:": "contact",
+        "email / web:": "contact",
+        "elérhetőség:": "contact",
+        "stílus / egyéb:": "extra",
+        "style / other:": "extra",
+    }
+    matched_any = False
+    leftover = []
+    for part in [x.strip() for x in s.split("|") if x.strip()]:
+        low = part.lower()
+        found = False
+        for pref, key in prefix_map.items():
+            if low.startswith(pref):
+                data[key] = part[len(pref):].strip()
+                matched_any = True
+                found = True
+                break
+        if not found:
+            leftover.append(part)
+    if not matched_any:
+        data["extra"] = s
+    elif leftover:
+        data["extra"] = (" | ".join([data["extra"]] + leftover)).strip(" |")
+    return data
+
+
+def _format_brand_profile(data: dict) -> str:
+    fields = [
+        ("Cégnév", data.get("name", "")),
+        ("Profil", data.get("desc", "")),
+        ("Cím", data.get("address", "")),
+        ("Telefon", data.get("phone", "")),
+        ("E-mail / Web", data.get("contact", "")),
+        ("Stílus / Egyéb", data.get("extra", "")),
+    ]
+    return " | ".join(f"{label}: {val.strip()}" for label, val in fields if val and val.strip())
+
+
 def render_sidebar_card(text: str, accent: str = "indigo") -> None:
     borders = {
         "indigo": ("rgba(30, 41, 59, 0.92)", "rgba(167, 139, 250, 0.35)"),
@@ -689,13 +743,21 @@ elif current_user:
     st.sidebar.divider()
     st.sidebar.markdown(f"### {t['brand_title']}")
     saved_brand = str(current_user.get("brand_profile") or "")
-    brand_input = st.sidebar.text_area(
-        t["brand_label"],
-        value=saved_brand,
-        height=105,
-        placeholder=t["brand_placeholder"],
-        key="brand_profile_widget",
-    )
+    bp_parsed = _parse_brand_profile(saved_brand)
+    bp_name = st.sidebar.text_input(t["bp_name_lbl"], value=bp_parsed["name"], placeholder=t["bp_name_ph"], key="bp_name_w")
+    bp_desc = st.sidebar.text_area(t["bp_desc_lbl"], value=bp_parsed["desc"], height=68, placeholder=t["bp_desc_ph"], key="bp_desc_w")
+    bp_addr = st.sidebar.text_input(t["bp_addr_lbl"], value=bp_parsed["address"], placeholder=t["bp_addr_ph"], key="bp_addr_w")
+    bp_phone = st.sidebar.text_input(t["bp_phone_lbl"], value=bp_parsed["phone"], placeholder=t["bp_phone_ph"], key="bp_phone_w")
+    bp_contact = st.sidebar.text_input(t["bp_contact_lbl"], value=bp_parsed["contact"], placeholder=t["bp_contact_ph"], key="bp_contact_w")
+    bp_extra = st.sidebar.text_area(t["bp_extra_lbl"], value=bp_parsed["extra"], height=68, placeholder=t["bp_extra_ph"], key="bp_extra_w")
+    brand_input = _format_brand_profile({
+        "name": bp_name,
+        "desc": bp_desc,
+        "address": bp_addr,
+        "phone": bp_phone,
+        "contact": bp_contact,
+        "extra": bp_extra,
+    })
     if st.sidebar.button(t["brand_save_btn"], use_container_width=True):
         try:
             update_user_brand_profile(current_user["email"], brand_input)
