@@ -383,14 +383,15 @@ def _format_brand_profile(data: dict) -> str:
     return " | ".join(f"{label}: {val.strip()}" for label, val in fields if val and val.strip())
 
 
-def render_sidebar_card(text: str, accent: str = "indigo") -> None:
+def render_sidebar_card(text: str, accent: str = "indigo", container=None) -> None:
     borders = {
         "indigo": ("rgba(30, 41, 59, 0.92)", "rgba(167, 139, 250, 0.35)"),
         "emerald": ("rgba(6, 78, 59, 0.78)", "rgba(52, 211, 153, 0.45)"),
         "rose": ("rgba(127, 29, 29, 0.78)", "rgba(248, 113, 113, 0.45)"),
     }
     bg, border = borders.get(accent, borders["indigo"])
-    st.sidebar.markdown(
+    target = container if container is not None else st.sidebar
+    target.markdown(
         f"""
         <div style="
             background: {bg};
@@ -787,9 +788,9 @@ elif current_user:
         used_count = int(current_user.get("free_uses", 0))
 
         if is_pro_account:
-            render_sidebar_card(t["pro_active"], "emerald")
+            render_sidebar_card(t["pro_active"], "emerald", container=st)
         else:
-            render_sidebar_card(t["free_status"].format(used=used_count, limit=FREE_TRIAL_LIMIT), "indigo")
+            render_sidebar_card(t["free_status"].format(used=used_count, limit=FREE_TRIAL_LIMIT), "indigo", container=st)
             pro_code_input = st.text_input(
                 t["pro_code_label"],
                 type="password",
@@ -802,9 +803,9 @@ elif current_user:
                         upgrade_user_to_pro(current_user["email"])
                         st.rerun()
                     except Exception as up_err:
-                        render_sidebar_card(f"⚠️ {up_err}", "rose")
+                        render_sidebar_card(f"⚠️ {up_err}", "rose", container=st)
                 else:
-                    render_sidebar_card(t["pro_invalid"], "rose")
+                    render_sidebar_card(t["pro_invalid"], "rose", container=st)
 
     st.divider()
     with st.sidebar.expander(t['hist_title'], expanded=False):
@@ -837,7 +838,7 @@ elif current_user:
                             st.session_state.active_item["label"] = renamed_val.strip()
                         st.rerun()
                     except Exception as r_err:
-                        render_sidebar_card(f"⚠️ {r_err}", "rose")
+                        render_sidebar_card(f"⚠️ {r_err}", "rose", container=st)
             with hc2:
                 if st.button("🗑️ Törlés", use_container_width=True, key=f"hist_del_btn_{selected_idx}"):
                     try:
@@ -849,9 +850,9 @@ elif current_user:
                             st.session_state.active_item = st.session_state.history[0] if st.session_state.history else None
                         st.rerun()
                     except Exception as d_err:
-                        render_sidebar_card(f"⚠️ {d_err}", "rose")
+                        render_sidebar_card(f"⚠️ {d_err}", "rose", container=st)
         else:
-            render_sidebar_card(t["hist_empty"], "indigo")
+            render_sidebar_card(t["hist_empty"], "indigo", container=st)
 
 else:
     auth_tab_login, auth_tab_reg = st.sidebar.tabs([t["tab_login"], t["tab_register"]])
