@@ -799,6 +799,25 @@ st.markdown(
         border: 1px solid #1e293b !important;
         border-radius: 12px !important;
     }
+
+    /* Felső Streamlit toolbar (Share, GitHub, menü) elrejtése + feszesebb felső margó */
+    [data-testid="stToolbar"],
+    [data-testid="stDecoration"],
+    [data-testid="stStatusWidget"],
+    #MainMenu,
+    footer {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    header[data-testid="stHeader"] {
+        background: transparent !important;
+        height: 2.2rem !important;
+    }
+
+    .block-container {
+        padding-top: 1.2rem !important;
+    }
 </style>
     """,
     unsafe_allow_html=True,
