@@ -10,8 +10,8 @@ from pathlib import Path
 
 def _get_logo_data_uri() -> str:
     for candidate in (
-        Path(__file__).resolve().parent / "assets" / "reelcraft_logo.jpg",
-        Path("assets/reelcraft_logo.jpg"),
+        Path(__file__).resolve().parent / "assets" / "reelcraft_logo.jpeg",
+        Path("assets/reelcraft_logo.jpeg"),
     ):
         if candidate.exists():
             encoded = base64.b64encode(candidate.read_bytes()).decode("ascii")
