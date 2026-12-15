@@ -718,15 +718,29 @@ st.markdown(
         background-color: #f8fafc !important;
     }
 
-    /* Beviteli mezők, szövegmezők, lenyílók */
-    input, textarea,
-    [data-baseweb="input"] > div,
-    [data-baseweb="textarea"] > div,
+    /* Beviteli mezők, szövegmezők, lenyílók – egyetlen tiszta keret, dupla keret nélkül */
+    [data-baseweb="input"],
+    [data-baseweb="textarea"],
     [data-baseweb="select"] > div {
         background-color: #ffffff !important;
-        color: #0f172a !important;
         border: 1px solid #cbd5e1 !important;
         border-radius: 10px !important;
+        box-shadow: none !important;
+    }
+
+    [data-baseweb="input"] > div,
+    [data-baseweb="textarea"] > div,
+    [data-baseweb="input"] input,
+    [data-baseweb="textarea"] textarea,
+    [data-baseweb="select"] input,
+    input,
+    textarea {
+        background: transparent !important;
+        background-color: transparent !important;
+        color: #0f172a !important;
+        border: none !important;
+        box-shadow: none !important;
+        outline: none !important;
     }
 
     input::placeholder, textarea::placeholder {
