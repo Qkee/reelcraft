@@ -833,6 +833,29 @@ st.markdown(
         border: 1px solid #1e293b !important;
         border-radius: 12px !important;
     }
+
+    /* Oldalsáv (menü) nyitógombjának fix, látható megjelenítése */
+    [data-testid="stSidebarCollapsedControl"],
+    button[kind="headerNoBorder"] {
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        position: fixed !important;
+        top: 0.75rem !important;
+        left: 0.75rem !important;
+        z-index: 999999 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 10px !important;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12) !important;
+    }
+
+    [data-testid="stSidebarCollapsedControl"] *,
+    button[kind="headerNoBorder"] * {
+        color: #0f172a !important;
+        fill: #0f172a !important;
+    }
 </style>
 """,
     unsafe_allow_html=True,
