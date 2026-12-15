@@ -611,7 +611,8 @@ st.markdown(
     <style>
     /* ReelCraft – Modern Creator Studio (egységes, világos, magas kontrasztú UI) */
     .stApp {
-        background: linear-gradient(180deg, #f3f6fc 0%, #eef2f9 100%) !important;
+        background: #ffffff !important;
+        background-color: #ffffff !important;
         color: #0f172a !important;
         font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
