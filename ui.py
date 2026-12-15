@@ -490,6 +490,14 @@ def build_markdown(source_id: str, tone_slug: str, lang_slug: str, result: Socia
 
 def _break_lines_readable(val: object, paragraph_mode: bool = False) -> str:
     import re
+    typo_fixes = {
+        "többfatoros": "többcsatornás",
+        "Többfatoros": "Többcsatornás",
+        "elköthetsz": "elkövethetsz",
+        "Elköthetsz": "Elkövethetsz",
+    }
+    for wrong, right in typo_fixes.items():
+        s = re.sub(rf"\b{re.escape(wrong)}\b", right, s)
     s = str(val or "").strip()
     if not s:
         return ""
