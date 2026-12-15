@@ -43,19 +43,19 @@ UI_TEXTS = {
         "page_title": "ReelCraft – Creator Pack Studio",
         "kicker": "⚡ REELCRAFT CREATOR PACK STUDIO",
         "hero_title": "🎬 Egy videóból komplett tartalomcsomag – percek alatt",
-        "hero_sub": "Alakíts át YouTube-leiratot, cikket vagy nyers jegyzetet rövid videós szkriptekké, vágási tippekké, Shorts cím- és leíráscsomaggá, LinkedIn-poszttá, X-szállá és hírlevél-vázlattá.",
-        "m1_val": "6 formátum",
-        "m1_lbl": "Hook, Szkript, Shorts, LinkedIn, X, Hírlevél",
+        "hero_sub": "Alakíts át YouTube-leiratot, cikket vagy nyers jegyzetet rövid videós szkriptekké, 3 A/B nyitóhoroggá, formázott Facebook- és LinkedIn-posztokká, AI videópromptokká, X-szállá és hírlevél-vázlattá.",
+        "m1_val": "7 formátum",
+        "m1_lbl": "A/B Hook, Reels, Shorts, FB, LinkedIn, AI Prompt, X, Hírlevél",
         "m2_val": "9 sablon",
-        "m2_lbl": "Tech, Shorts, B2B, Podcast, Tutorial, Launch",
-        "m3_val": "Több nyelv",
-        "m3_lbl": "Felületi és kimeneti nyelvi támogatás",
+        "m2_lbl": "Street food, Tech, Shorts, B2B, Podcast, Tutorial",
+        "m3_val": "Unicode formázás",
+        "m3_lbl": "Facebookra és LinkedInre kész kiemelések",
         "m4_val": "Fiók + Pro",
-        "m4_lbl": "Tartós kvóta, Pro kód vagy saját API kulcs",
+        "m4_lbl": "Mentett előzmények, Pro kód vagy saját API kulcs",
         "guide_title": "💡 Új vagy itt? Így működik 30 másodpercben (Kezdő kalauz & Ötletek)",
-        "guide_intro": "**Mi a ReelCraft lényege?** Egyetlen alapanyagból (YouTube-videóból, cikkből vagy nyers jegyzetből) **6 különböző platformra kész tartalomcsomagot** gyárt helyetted — így nem kell órákig a fehér lap felett ülnöd.",
-        "guide_steps": "**Hogyan használd 3 egyszerű lépésben?**\n1. **Adj meg egy forrást:** Illessz be egy YouTube-linket, VAGY nyisd le lent a *Haladó beállításokat* és másold be a szövegedet (teszteléshez kattints a *Mintaforrás betöltése* gombra).\n2. **Állítsd be a stílust:** Válassz hangnemet (pl. *Pörgős* rövid videókhoz, *Szakmai* LinkedInre), kimeneti nyelvet és sablont.\n3. **Generálj és használd fel:** Másold ki egy kattintással a kész szkriptet, vágási tippeket és posztokat, vagy töltsd le a teljes csomagot `.md` fájlban!",
-        "guide_ideas": "**3 tuti ötlet, amire azonnal bevetheted:**\n- 🎥 **Videós újrahasznosítás:** Egy 10 perces videóból vágj ki 3–4 ütős TikTok / Reels / Shorts klipet a kész hookokkal és szkriptekkel.\n- 📝 **Nyers jegyzetből posztcsomag:** Írj le 8–10 mondatot a saját szakmádról, a ReelCraft pedig megírja belőle a heti LinkedIn-posztodat és hírleveledet.\n- 💼 **Tartalomgyártás ügyfeleknek:** Készíts percek alatt kész tartalomcsomagokat más vállalkozóknak vagy podcastosoknak.",
+        "guide_intro": "**Mi a ReelCraft lényege?** Egyetlen alapanyagból (YouTube-videóból, cikkből vagy nyers jegyzetből) **azonnal posztolható, formázott tartalomcsomagot** gyárt helyetted — így nem kell órákig a fehér lap felett ülnöd.",
+        "guide_steps": "**Hogyan használd 3 egyszerű lépésben?**\n1. **Adj meg egy forrást:** Illessz be egy YouTube-linket, VAGY nyisd le lent a *Haladó beállításokat* és másold be a szövegedet (teszteléshez kattints a *Mintaforrás betöltése* gombra).\n2. **Állítsd be a stílust:** Válassz hangnemet (pl. *Pörgős* rövid videókhoz, *Szakmai* LinkedInre), kimeneti nyelvet és sablont.\n3. **Generálj és használd fel:** Másold ki egy kattintással a kész szkriptet, A/B hookokat és formázott posztokat, vagy töltsd le a teljes csomagot `.md` fájlban!",
+        "guide_ideas": "**3 tuti ötlet, amire azonnal bevetheted:**\n- 🍔 **Helyi vállalkozás / Facebook + Reels:** Írd be a napi ajánlatot vagy újdonságot, és máris kész a Unicode-formázott Facebook-poszt és a Reels videószkript.\n- 🎥 **Videós újrahasznosítás:** Egy 10 perces videóból vágj ki 3–4 ütős TikTok / Reels / Shorts klipet a kész A/B hookokkal.\n- 💼 **Tartalomgyártás ügyfeleknek:** Készíts percek alatt kész tartalomcsomagokat más vállalkozóknak vagy podcastosoknak.",
         "ui_lang_label": "🌐 Language / Felület nyelve",
         "auth_title": "👤 Felhasználói fiók",
         "tab_login": "Belépés",
@@ -73,7 +73,7 @@ UI_TEXTS = {
         "out_lang_label": "Kimeneti nyelv",
         "preset_label": "Célközönség / tartalomsablon",
         "note_label": "Célközönség / extra instrukció (szerkeszthető)",
-        "note_placeholder": "Pl.: gyakorlatias, mérnöki szemmel, vagy kezdő tartalomkészítőknek",
+        "note_placeholder": "Pl.: gyakorlatias, mérnöki szemmel, vagy helyi vendéglátós közönségnek",
         "adv_title": "⚙️ Haladó beállítások (kézi szöveg / saját Gemini API kulcs – BYOK)",
         "byok_guide": "**BYOK (Bring Your Own Key) – 3 gyors lépés:**\n1. Nyisd meg a **Google AI Studio** felületét a Google-fiókoddal.\n2. Kattints a **Get API key** menüpontra, és hozz létre egy új kulcsot.\n3. Illeszd be az alábbi mezőbe (így a saját kvótádat használod, extra közvetítői díj nélkül).",
         "sample_btn": "🧪 Mintaforrás betöltése a kézi szövegmezőbe",
@@ -108,37 +108,39 @@ UI_TEXTS = {
         "tab_tiktok": "🎵 TikTok / Reels",
         "tab_shorts": "▶️ YouTube Shorts",
         "tab_linkedin": "💼 LinkedIn",
+        "tab_fb": "📘 Facebook",
+        "tab_prompts": "🎬 AI Videópromptok",
         "tab_x": "🧵 X Thread",
         "tab_news": "📧 Hírlevél",
-        "h_hook": "Hook (első 3 másodperc)",
+        "h_ab_hooks": "🎯 3 A/B Hook variáció (válassz nyitómondatot)",
+        "h_hook": "Fő Hook (első 3 másodperc)",
         "h_script": "Szkript (30–45 mp)",
         "h_cues": "Vágási / vizuális tippek",
         "h_shorts": "Shorts címötletek és leírás",
-        "tab_fb": "📘 Facebook",
-        "h_li": "LinkedIn Poszt",
-        "tab_prompts": "🎬 AI Videópromptok",
-        "h_fb": "Facebook Poszt",
+        "h_li": "LinkedIn Poszt (Unicode formázva)",
+        "h_fb": "Facebook Poszt (Unicode formázva – azonnal posztolható)",
         "h_prompts": "Másolható AI videópromptok",
         "h_x": "X / Twitter Szál",
         "h_news": "Hírlevél-vázlat",
+        "char_count": "Hossz: {chars} karakter | {lines} sor",
     },
     "en": {
         "page_title": "ReelCraft – Creator Pack Studio",
         "kicker": "⚡ REELCRAFT CREATOR PACK STUDIO",
         "hero_title": "🎬 Turn one video into a full content pack – in minutes",
-        "hero_sub": "Transform a YouTube transcript, article, or rough notes into short-form video scripts, editing cues, Shorts titles & descriptions, LinkedIn posts, X threads, and newsletter drafts.",
-        "m1_val": "6 formats",
-        "m1_lbl": "Hook, Script, Shorts, LinkedIn, X, Newsletter",
+        "hero_sub": "Transform a YouTube transcript, article, or rough notes into short-form video scripts, 3 A/B hooks, Unicode-formatted Facebook & LinkedIn posts, AI video prompts, X threads, and newsletter drafts.",
+        "m1_val": "7 formats",
+        "m1_lbl": "A/B Hooks, Reels, Shorts, FB, LinkedIn, AI Prompts, X",
         "m2_val": "9 presets",
-        "m2_lbl": "Tech, Shorts, B2B, Podcast, Tutorial, Launch",
-        "m3_val": "Multi-lang",
-        "m3_lbl": "UI language switcher + output languages",
+        "m2_lbl": "Street food, Tech, Shorts, B2B, Podcast, Tutorial",
+        "m3_val": "Unicode format",
+        "m3_lbl": "Ready-to-paste bold highlights for FB & LinkedIn",
         "m4_val": "Account + Pro",
-        "m4_lbl": "Persistent quota, Pro Pass or own API key",
+        "m4_lbl": "Saved history, Pro Pass or own API key",
         "guide_title": "💡 New here? How it works in 30 seconds (Beginner Guide & Use Cases)",
-        "guide_intro": "**What is ReelCraft?** It turns **one** piece of content (a YouTube video, article, or rough notes) into a **ready-to-publish content pack for 6 platforms** — saving you hours of blank-page writing.",
-        "guide_steps": "**How to use it in 3 simple steps:**\n1. **Add a source:** Paste a YouTube link, OR expand *Advanced settings* below and paste your text (click *Load sample source* for an instant demo).\n2. **Pick your style:** Choose a tone (e.g., *Pörgős/Punchy* for short videos, *Szakmai/Pro* for LinkedIn), output language, and preset.\n3. **Generate & publish:** Copy ready-to-read scripts, editing cues, and posts with one click, or download the full `.md` pack!",
-        "guide_ideas": "**3 high-impact ways to use it right away:**\n- 🎥 **Video repurposing:** Turn one long video into scroll-stopping TikTok / Reels / Shorts scripts with 3-second hooks.\n- 📝 **Notes-to-social:** Jot down 8–10 rough sentences about your expertise and turn them into a LinkedIn post and newsletter.\n- 💼 **Client content packs:** Deliver complete multi-channel content packages for creators, coaches, or businesses in minutes.",
+        "guide_intro": "**What is ReelCraft?** It turns **one** piece of content (a YouTube video, article, or rough notes) into a **ready-to-publish, formatted content pack** — saving you hours of blank-page writing.",
+        "guide_steps": "**How to use it in 3 simple steps:**\n1. **Add a source:** Paste a YouTube link, OR expand *Advanced settings* below and paste your text (click *Load sample source* for an instant demo).\n2. **Pick your style:** Choose a tone (e.g., *Pörgős/Punchy* for short videos, *Szakmai/Pro* for LinkedIn), output language, and preset.\n3. **Generate & publish:** Copy ready-to-read scripts, A/B hooks, and formatted posts with one click, or download the full `.md` pack!",
+        "guide_ideas": "**3 high-impact ways to use it right away:**\n- 🍔 **Local business / Facebook + Reels:** Paste today's special or update and get a Unicode-formatted Facebook post + Reels script.\n- 🎥 **Video repurposing:** Turn one long video into scroll-stopping TikTok / Reels / Shorts scripts with 3 A/B hooks.\n- 💼 **Client content packs:** Deliver complete multi-channel content packages for creators, coaches, or businesses in minutes.",
         "ui_lang_label": "🌐 Language / Interface language",
         "auth_title": "👤 User Account",
         "tab_login": "Log In",
@@ -156,7 +158,7 @@ UI_TEXTS = {
         "out_lang_label": "Output language",
         "preset_label": "Audience / content preset",
         "note_label": "Target audience / custom instructions (editable)",
-        "note_placeholder": "E.g.: practical engineering lens, or beginner creators",
+        "note_placeholder": "E.g.: practical engineering lens, or local street-food audience",
         "adv_title": "⚙️ Advanced settings (manual text / own Gemini API key – BYOK)",
         "byok_guide": "**BYOK (Bring Your Own Key) – 3 quick steps:**\n1. Open **Google AI Studio** with your Google account.\n2. Click **Get API key** and create a new key.\n3. Paste it below to use your own quota with zero middleman markup.",
         "sample_btn": "🧪 Load sample source into manual text box",
@@ -191,19 +193,21 @@ UI_TEXTS = {
         "tab_tiktok": "🎵 TikTok / Reels",
         "tab_shorts": "▶️ YouTube Shorts",
         "tab_linkedin": "💼 LinkedIn",
+        "tab_fb": "📘 Facebook",
+        "tab_prompts": "🎬 AI Video Prompts",
         "tab_x": "🧵 X Thread",
         "tab_news": "📧 Newsletter",
-        "h_hook": "Hook (first 3 seconds)",
+        "h_ab_hooks": "🎯 3 A/B Hook Variations (pick your opener)",
+        "h_hook": "Primary Hook (first 3 seconds)",
         "h_script": "Script (30–45s)",
         "h_cues": "Editing / visual cues",
         "h_shorts": "Shorts titles & description",
-        "tab_fb": "📘 Facebook",
-        "h_li": "LinkedIn Post",
-        "tab_prompts": "🎬 AI Video Prompts",
-        "h_fb": "Facebook Post",
+        "h_li": "LinkedIn Post (Unicode formatted)",
+        "h_fb": "Facebook Post (Unicode formatted – ready to post)",
         "h_prompts": "Copy-ready AI video prompts",
         "h_x": "X / Twitter Thread",
         "h_news": "Newsletter draft",
+        "char_count": "Length: {chars} characters | {lines} lines",
     },
 }
 
@@ -212,6 +216,7 @@ for code in ("es", "fr", "de", "pt"):
 
 PRESET_MAP = {
     "egyedi": ("Egyedi / nincs előbeállítás", ""),
+    "street_food_local": ("Street food / vendéglátás (Facebook + Reels)", "Helyi vendéglátós és street food közönség: barátságos, étvágygerjesztő hangnem, pontos helyszínnel és nyitvatartással, valamint kommentindító kérdéssel."),
     "tech_builder": ("Tech / mérnöki tartalomkészítők", "Gyakorlatias, műszaki szemléletű, konkrét tanulságokkal mérnököknek és építőknek."),
     "shorts_creator": ("Rövid videós / YouTube Shorts csatorna", "Maximális megtartás, azonnali hook, feszes tempó, vágásra kész fókusz."),
     "founder_b2b": ("Alapítók / B2B LinkedIn közönség", "Üzleti érték, tanulságok, tiszta struktúra és döntéshozóknak szóló hangvétel."),
@@ -219,7 +224,6 @@ PRESET_MAP = {
     "tutorial_how_to": ("Oktatóanyag / lépésről lépésre útmutató", "Világos, könnyen követhető lépések, tippek és gyakorlati megvalósítási tanácsok."),
     "product_launch": ("Termék- / szoftverbemutató és promó", "Fókuszban a fő előnyök, a megoldott probléma, az eredmények és egy erős záró gondolat."),
     "personal_story": ("Személyes márka / építői történet", "Őszinte, hiteles hangvétel, buktatókkal, tanulságokkal és közösségi kapcsolódással."),
-    "street_food_local": ("Street food / vendéglátás (Facebook + Reels)", "Helyi vendéglátós és street food közönség: barátságos, étvágygerjesztő hangnem, pontos helyszínnel és nyitvatartással, valamint kommentindító kérdéssel."),
 }
 
 SAMPLE_TRANSCRIPT = (
@@ -297,15 +301,20 @@ def get_valid_pro_codes() -> set[str]:
 
 
 def build_markdown(source_id: str, tone_slug: str, lang_slug: str, result: SocialOutputs) -> str:
+    hooks_md = "\n".join(f"{i + 1}. {h}" for i, h in enumerate(result.ab_hooks))
     cues_md = "\n".join(f"- {cue}" for cue in result.visual_cues)
+    prompts_md = "\n".join(f"- {p}" for p in result.ai_video_prompts)
     thread_md = "\n".join(f"{i + 1}. {item}" for i, item in enumerate(result.x_thread))
     return (
         f"# ReelCraft kimenet – `{source_id}` ({tone_slug}, {lang_slug})\n\n"
+        f"## A/B Hook variációk\n{hooks_md}\n\n"
         f"## TikTok / Reels Hook\n{result.short_video_hook}\n\n"
         f"## TikTok / Reels Szkript\n{result.short_video_script}\n\n"
         f"## Vágási / vizuális tippek\n{cues_md}\n\n"
         f"## Rövid videós cím és leírás\n{result.youtube_shorts_pack}\n\n"
-        f"## LinkedIn Poszt\n{result.linkedin_post}\n\n"        f"## Facebook Poszt\n{result.facebook_post}\n\n"        f"## AI Videópromptok\n" + "\n".join(f"- {p}" for p in result.ai_video_prompts) + "\n\n"
+        f"## Facebook Poszt\n{result.facebook_post}\n\n"
+        f"## LinkedIn Poszt\n{result.linkedin_post}\n\n"
+        f"## AI Videópromptok\n{prompts_md}\n\n"
         f"## X Thread\n{thread_md}\n\n"
         f"## Hírlevél-vázlat\n{result.newsletter_draft}\n"
     )
@@ -315,7 +324,11 @@ def _hydrate_history_from_db(email: str) -> list[dict]:
     items: list[dict] = []
     for row in get_user_generations(email, limit=HISTORY_LIMIT):
         try:
-            parsed_res = SocialOutputs.model_validate_json(row["json_text"])
+            raw_obj = json.loads(row["json_text"])
+            raw_obj.setdefault("ab_hooks", [raw_obj.get("short_video_hook", "")])
+            raw_obj.setdefault("facebook_post", "")
+            raw_obj.setdefault("ai_video_prompts", [])
+            parsed_res = SocialOutputs.model_validate(raw_obj)
             items.append(
                 {
                     "label": row["label"],
@@ -836,12 +849,12 @@ if active:
             )
 
         st.markdown("")
-        tab_all, tab_tiktok, tab_shorts, tab_linkedin, tab_fb, tab_prompts, tab_x, tab_news = st.tabs([
+        tab_all, tab_tiktok, tab_shorts, tab_fb, tab_linkedin, tab_prompts, tab_x, tab_news = st.tabs([
             t["tab_all"],
             t["tab_tiktok"],
             t["tab_shorts"],
-            t["tab_linkedin"],
             t["tab_fb"],
+            t["tab_linkedin"],
             t["tab_prompts"],
             t["tab_x"],
             t["tab_news"],
@@ -852,6 +865,9 @@ if active:
             st.code(active["markdown"], language="markdown")
 
         with tab_tiktok:
+            st.markdown(f"#### {t['h_ab_hooks']}")
+            hooks_text = "\n\n".join(f"{i + 1}. {h}" for i, h in enumerate(res.ab_hooks))
+            st.code(hooks_text, language="text")
             st.markdown(f"#### {t['h_hook']}")
             st.code(res.short_video_hook, language="text")
             st.markdown(f"#### {t['h_script']}")
@@ -864,13 +880,15 @@ if active:
             st.markdown(f"#### {t['h_shorts']}")
             st.code(res.youtube_shorts_pack, language="text")
 
-        with tab_linkedin:
-            st.markdown(f"#### {t['h_li']}")
-            st.code(res.linkedin_post, language="text")
-
         with tab_fb:
             st.markdown(f"#### {t['h_fb']}")
+            st.caption(t["char_count"].format(chars=len(res.facebook_post), lines=len(res.facebook_post.splitlines())))
             st.code(res.facebook_post, language="text")
+
+        with tab_linkedin:
+            st.markdown(f"#### {t['h_li']}")
+            st.caption(t["char_count"].format(chars=len(res.linkedin_post), lines=len(res.linkedin_post.splitlines())))
+            st.code(res.linkedin_post, language="text")
 
         with tab_prompts:
             st.markdown(f"#### {t['h_prompts']}")
