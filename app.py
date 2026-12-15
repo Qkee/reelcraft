@@ -292,3 +292,141 @@ def generate_social_content(
     out.facebook_post = format_social_unicode(out.facebook_post)
     out.linkedin_post = format_social_unicode(out.linkedin_post)
     return out
+
+class WeeklyContentItem(BaseModel):
+    day_label: str = Field(description="A nap megnevezése, pl. Hétfő, Kedd, Szerda, Csütörtök, Péntek")
+    angle: str = Field(description="A napi tartalom szöge/típusa, pl. Napi ajánlat, Kulisszatitok, Gyors tipp, Közösségi kérdés, Hétvégi kedvcsináló")
+    hook: str = Field(description="Ütős nyitómondat az adott naphoz")
+    post_or_script: str = Field(description="Azonnal használható, szellős poszt vagy rövid videós vázlat (a márkaprofil stílusában, ** csillagok nélkül)")
+    cta: str = Field(description="Záró felhívás vagy kommentindító kérdés")
+
+
+class WeeklyCalendarPlan(BaseModel):
+    items: list[WeeklyContentItem] = Field(description="Pontosan 5 különböző napra bontott poszt- és tartalomötlet")
+
+
+def refine_single_section(
+    section_name: str,
+    current_content: str,
+    instruction: str,
+    tone_instruction: str,
+    language_name: str,
+    api_key: str = "",
+    brand_profile: str = "",
+) -> str:
+    resolved_key = _resolve_api_key(api_key)
+    client = genai.Client(api_key=resolved_key)
+    brand_block = f"\nÁllandó márkaprofil (tartsd tiszteletben, stílusát alkalmazd): {brand_profile.strip()}" if brand_profile.strip() else ""
+
+    prompt = (
+        "Te egy profi közösségi média szövegíró és szerkesztő vagy. "
+        "Az alábbi konkrét tartalmi blokkot kell finomítanod a felhasználó kérése alapján.\n"
+        f"Kimeneti nyelv: {language_name}\n"
+        f"Alap hangnem: {tone_instruction}{brand_block}\n"
+        f"Szerkesztett blokk megnevezése: {section_name}\n"
+        f"Finomítási kérés: {instruction.strip()}\n\n"
+        "Szabályok:\n"
+        "- Csak a finomított blokk végleges, posztolható szövegét add vissza, magyarázó bevezető vagy körítés nélkül.\n"
+        "- Ne használj ** Markdown csillagokat; ha kiemelésre van szükség, használj tiszta tagolást, rövid bekezdéseket vagy '•' / emoji listajeleket.\n"
+        "- Őrizd meg a magyar ékezeteket pontosan.\n\n"
+        f"Eredeti szöveg:\n{current_content}"
+    )
+
+    models_to_try = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3-flash-preview"]
+    response = None
+    last_exc = None
+    for model_name in models_to_try:
+        for attempt in range(3):
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(temperature=0.75),
+                )
+                last_exc = None
+                break
+            except Exception as call_exc:
+                last_exc = call_exc
+                err_str = str(call_exc)
+                if ("503" in err_str or "UNAVAILABLE" in err_str or "429" in err_str) and attempt < 2:
+                    time.sleep(1.5 * (attempt + 1))
+                    continue
+                break
+        if response is not None and last_exc is None:
+            break
+    if response is None and last_exc is not None:
+        raise last_exc
+
+    raw_out = (response.text or "").strip()
+    return format_social_unicode(raw_out)
+
+
+def generate_weekly_calendar(
+    transcript: str,
+    tone_instruction: str,
+    language_name: str,
+    custom_note: str = "",
+    promo_offer: str = "",
+    api_key: str = "",
+    brand_profile: str = "",
+) -> WeeklyCalendarPlan:
+    resolved_key = _resolve_api_key(api_key)
+    client = genai.Client(api_key=resolved_key)
+    extra = f"\nCélközönség / extra instrukció: {custom_note.strip()}" if custom_note.strip() else ""
+    if promo_offer.strip():
+        extra += f"\nAktuális napi ajánlat / akció / ár / esemény: {promo_offer.strip()}"
+    if brand_profile.strip():
+        extra += f"\nMentett márkaprofil / állandó cégadatok: {brand_profile.strip()}"
+
+    prompt = (
+        "Te egy profi közösségi média tartalomstratéga vagy. "
+        "Az alábbi alapanyagból készíts egy 5 napos (Hétfő–Péntek) heti tartalomnaptárt: "
+        "minden nap eltérő tartalmi szöggel (pl. ajánlat/érték, kulisszatitok/folyamat, gyakorlati tipp, közösségi kérdés, hétvégi kedvcsináló).\n"
+        f"Kimeneti nyelv: {language_name}\n"
+        f"Elvárt hangnem: {tone_instruction}{extra}\n\n"
+        "Szabályok:\n"
+        "- Pontosan 5 elemet adj vissza (Hétfő, Kedd, Szerda, Csütörtök, Péntek).\n"
+        "- Ne használj ** csillagokat a szövegekben; használj szellős bekezdéseket, '•' listajeleket vagy emojikat.\n"
+        "- Ne találj ki olyan konkrét árat vagy dátumot, ami nincs megadva.\n\n"
+        f"Alapanyag:\n{transcript[:35000]}"
+    )
+
+    models_to_try = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3-flash-preview"]
+    response = None
+    last_exc = None
+    for model_name in models_to_try:
+        for attempt in range(3):
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        response_mime_type="application/json",
+                        response_schema=WeeklyCalendarPlan,
+                        temperature=0.75,
+                    ),
+                )
+                last_exc = None
+                break
+            except Exception as call_exc:
+                last_exc = call_exc
+                err_str = str(call_exc)
+                if ("503" in err_str or "UNAVAILABLE" in err_str or "429" in err_str) and attempt < 2:
+                    time.sleep(1.5 * (attempt + 1))
+                    continue
+                break
+        if response is not None and last_exc is None:
+            break
+    if response is None and last_exc is not None:
+        raise last_exc
+
+    if response.parsed is not None:
+        plan: WeeklyCalendarPlan = response.parsed
+    else:
+        plan = WeeklyCalendarPlan.model_validate_json(response.text)
+
+    for item in plan.items:
+        item.hook = format_social_unicode(item.hook)
+        item.post_or_script = format_social_unicode(item.post_or_script)
+        item.cta = format_social_unicode(item.cta)
+    return plan

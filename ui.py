@@ -9,9 +9,12 @@ from app import (
     TONE_MAP,
     LANG_MAP,
     SocialOutputs,
+    WeeklyCalendarPlan,
     extract_video_id,
     get_transcript,
     generate_social_content,
+    refine_single_section,
+    generate_weekly_calendar,
 )
 from auth import (
     is_db_configured,
@@ -1002,6 +1005,11 @@ with st.container(border=True):
         value=PRESET_MAP[preset_key][1],
         placeholder=t["note_placeholder"],
     )
+    promo_offer = st.text_input(
+        "🔥 Napi ajánlat / akció / ár / esemény (opcionális gyorsmező)",
+        placeholder="Pl.: Csülkös babgulyás 2290 Ft, házi lángos 1190 Ft, péntek 18:00-ig",
+        key="promo_offer_input",
+    )
     active_brand_profile = ""
     if current_user and str(current_user.get("brand_profile") or "").strip():
         use_brand = st.checkbox(t["use_brand_chk"], value=True, key="use_brand_chk_widget")
@@ -1063,11 +1071,14 @@ if run_clicked:
 
                     tone_slug, tone_desc = TONE_MAP[tone_key]
                     lang_slug, lang_name = LANG_MAP[lang_key]
+                    effective_note = custom_note
+                    if promo_offer.strip():
+                        effective_note = (f"{custom_note}\n" if custom_note.strip() else "") + f"Aktuális ajánlat / akció / ár / esemény: {promo_offer.strip()}"
                     result = generate_social_content(
                         transcript,
                         tone_desc,
                         lang_name,
-                        custom_note,
+                        effective_note,
                         api_key=custom_api_key,
                         brand_profile=active_brand_profile,
                     )
@@ -1150,13 +1161,14 @@ if active:
             )
 
         st.markdown("")
-        tab_all, tab_tiktok, tab_shorts, tab_fb, tab_linkedin, tab_prompts, tab_x, tab_news = st.tabs([
+        tab_all, tab_tiktok, tab_shorts, tab_fb, tab_linkedin, tab_prompts, tab_weekly, tab_x, tab_news = st.tabs([
             t["tab_all"],
             t["tab_tiktok"],
             t["tab_shorts"],
             t["tab_fb"],
             t["tab_linkedin"],
             t["tab_prompts"],
+            "📅 Heti Naptár (5 nap)",
             t["tab_x"],
             t["tab_news"],
         ])
