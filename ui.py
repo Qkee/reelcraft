@@ -817,6 +817,29 @@ st.markdown(
                 overflow-wrap: anywhere !important;
             }
 
+            
+            /* ADMIN_CODE_DARK_CONTRAST */
+            div[data-testid="stCode"],
+            div[data-testid="stCode"] > div,
+            div[data-testid="stCode"] pre,
+            div[data-testid="stCode"] code,
+            div[data-testid="stCode"] pre span,
+            div[data-testid="stCode"] code span,
+            .stCodeBlock,
+            .stCodeBlock pre,
+            .stCodeBlock code,
+            .stCodeBlock pre span,
+            .stCodeBlock code span,
+            pre,
+            code {
+                background-color: #0f172a !important;
+                background: #0f172a !important;
+                color: #f8fafc !important;
+                white-space: pre-wrap !important;
+                word-break: break-word !important;
+                overflow-wrap: anywhere !important;
+            }
+
             </style>
     """,
     unsafe_allow_html=True,
