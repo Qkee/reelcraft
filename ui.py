@@ -29,8 +29,9 @@ if "history" not in st.session_state:
     st.session_state.history = []
 if "active_item" not in st.session_state:
     st.session_state.active_item = None
+if "show_advanced" not in st.session_state:
+    st.session_state.show_advanced = False
 
-# --- FŐ BEMENTI FELÜLET ---
 url_input = st.text_input(
     "YouTube videó URL vagy ID",
     placeholder="https://www.youtube.com/watch?v=...",
@@ -65,15 +66,15 @@ custom_note = st.text_input(
     placeholder="Pl.: gyakorlatias, mérnöki szemmel, vagy kezdő tartalomkészítőknek",
 )
 
-with st.expander("⚙️ Haladó beállítások (kézi szöveg / saját Gemini API kulcs – BYOK)", expanded=False):
+with st.expander("⚙️ Haladó beállítások (kézi szöveg / saját Gemini API kulcs – BYOK)", expanded=st.session_state.show_advanced):
     st.caption(
         "BYOK (Bring Your Own Key): megadhatod a saját Google Gemini API-kulcsodat (a Google AI Studio-ban hozható létre). "
         "Ha üresen hagyod, az alkalmazás az alapértelmezett kulcsot használja."
     )
     manual_text = st.text_area(
-        "Kézi leirat vagy forrásszöveg (ha nincs YouTube felirat, vagy saját cikket/jegyzetet dolgoznál fel)",
-        height=140,
-        placeholder="Másold be ide a videó átiratát, cikkét vagy jegyzeteit...",
+        "Kézi leirat vagy forrásszöveg (YouTube-blokk vagy hiányzó felirat esetén ezt használja)",
+        height=150,
+        placeholder="Másold be ide a YouTube videó leiratát, cikkét vagy jegyzeteit...",
     )
     custom_api_key = st.text_input(
         "Saját Gemini API kulcs (BYOK)",
@@ -122,17 +123,25 @@ if st.button("🚀 Creator Pack generálása", type="primary"):
                 }
                 st.session_state.history.insert(0, new_item)
                 st.session_state.active_item = new_item
+                st.session_state.show_advanced = False
                 st.rerun()
 
         except ValueError as ve:
             st.warning(f"Bemeneti hiba: {ve}")
         except Exception as exc:
-            st.error(
-                f"Nem sikerült feldolgozni a kérést ({exc}). "
-                "Tipp: ha a videónak nincs nyilvános felirata, másold be a szöveget a Haladó beállításoknál!"
-            )
+            err_msg = str(exc)
+            if "blocking requests from your IP" in err_msg or "cloud provider" in err_msg or "Could not retrieve a transcript" in err_msg:
+                st.session_state.show_advanced = True
+                st.warning(
+                    "A felhős szerverről most nem sikerült automatikusan lekérni a YouTube-feliratot (a YouTube gyakran korlátozza a felhős IP-kéréseket). "
+                    "Nyisd meg a lent kinyílt **Haladó beállítások** részt, másold be a videó leiratát vagy saját szövegét, és indítsd újra a generálást!"
+                )
+            else:
+                st.error(
+                    f"Nem sikerült feldolgozni a kérést ({err_msg}). "
+                    "Próbáld meg kézi forrásszöveggel a Haladó beállításoknál, vagy ellenőrizd a Gemini API-kulcsot."
+                )
 
-# --- OLDALSÁV: AZONNAL SZINKRONIZÁLT MUNKAMENET ELŐZMÉNYEK ---
 st.sidebar.header("🗂️ Munkamenet előzményei")
 if st.session_state.history:
     labels = [item["label"] for item in st.session_state.history]
@@ -154,7 +163,6 @@ if custom_api_key.strip():
 else:
     st.sidebar.caption("Alapértelmezett kulcs aktív. Saját kulcsot a Haladó beállításoknál adhatsz meg.")
 
-# --- EREDMÉNYEK MEGJELENÍTÉSE ---
 active = st.session_state.active_item
 if active:
     res = active["result"]
