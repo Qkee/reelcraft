@@ -865,7 +865,6 @@ elif current_user:
                 st.rerun()
             except Exception as bp_err:
                 render_sidebar_card(f"⚠️ {bp_err}", "rose")
-    st.divider()
     st.sidebar.divider()
     with st.sidebar.expander(t['hist_title'], expanded=False):
         if st.session_state.history:
@@ -938,7 +937,6 @@ elif current_user:
                 else:
                     render_sidebar_card(t["pro_invalid"], "rose", container=st)
 
-    st.divider()
 
 else:
     auth_tab_login, auth_tab_reg = st.sidebar.tabs([t["tab_login"], t["tab_register"]])
