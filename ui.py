@@ -46,7 +46,7 @@ UI_TEXTS = {
         "hero_sub": "Alakíts át YouTube-leiratot, cikket vagy nyers jegyzetet rövid videós szkriptekké, vágási tippekké, Shorts cím- és leíráscsomaggá, LinkedIn-poszttá, X-szállá és hírlevél-vázlattá.",
         "m1_val": "6 formátum",
         "m1_lbl": "Hook, Szkript, Shorts, LinkedIn, X, Hírlevél",
-        "m2_val": "8 sablon",
+        "m2_val": "9 sablon",
         "m2_lbl": "Tech, Shorts, B2B, Podcast, Tutorial, Launch",
         "m3_val": "Több nyelv",
         "m3_lbl": "Felületi és kimeneti nyelvi támogatás",
@@ -127,7 +127,7 @@ UI_TEXTS = {
         "hero_sub": "Transform a YouTube transcript, article, or rough notes into short-form video scripts, editing cues, Shorts titles & descriptions, LinkedIn posts, X threads, and newsletter drafts.",
         "m1_val": "6 formats",
         "m1_lbl": "Hook, Script, Shorts, LinkedIn, X, Newsletter",
-        "m2_val": "8 presets",
+        "m2_val": "9 presets",
         "m2_lbl": "Tech, Shorts, B2B, Podcast, Tutorial, Launch",
         "m3_val": "Multi-lang",
         "m3_lbl": "UI language switcher + output languages",
@@ -215,6 +215,7 @@ PRESET_MAP = {
     "tutorial_how_to": ("Oktatóanyag / lépésről lépésre útmutató", "Világos, könnyen követhető lépések, tippek és gyakorlati megvalósítási tanácsok."),
     "product_launch": ("Termék- / szoftverbemutató és promó", "Fókuszban a fő előnyök, a megoldott probléma, az eredmények és egy erős záró gondolat."),
     "personal_story": ("Személyes márka / építői történet", "Őszinte, hiteles hangvétel, buktatókkal, tanulságokkal és közösségi kapcsolódással."),
+    "street_food_local": ("Street food / vendéglátás (Facebook + Reels)", "Helyi vendéglátós és street food közönség: barátságos, étvágygerjesztő hangnem, pontos helyszínnel és nyitvatartással, valamint kommentindító kérdéssel."),
 }
 
 SAMPLE_TRANSCRIPT = (
