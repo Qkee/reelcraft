@@ -698,7 +698,24 @@ st.markdown(
             border-radius: 10px 10px 0 0 !important;
             padding: 0.6rem 1rem !important;
         }
-    </style>
+    
+            div[data-testid="stExpander"],
+            div[data-testid="stExpander"] > details,
+            div[data-testid="stExpander"] details > summary,
+            [data-testid="stExpanderDetails"] {
+                background: rgba(15, 23, 42, 0.88) !important;
+                background-color: rgba(15, 23, 42, 0.88) !important;
+                color: #f8fafc !important;
+                border-color: rgba(124, 58, 237, 0.42) !important;
+            }
+            div[data-testid="stExpander"] summary *,
+            [data-testid="stExpanderDetails"] label,
+            [data-testid="stExpanderDetails"] p,
+            [data-testid="stExpanderDetails"] span {
+                color: #f8fafc !important;
+            }
+
+            </style>
     """,
     unsafe_allow_html=True,
 )
@@ -740,7 +757,7 @@ elif current_user:
         st.rerun()
 
     st.sidebar.divider()
-    with st.sidebar.expander(f"🏷️ {t['brand_title']}", expanded=False):
+    with st.sidebar.expander(t['brand_title'], expanded=False):
         saved_brand = str(current_user.get("brand_profile") or "")
         bp_parsed = _parse_brand_profile(saved_brand)
         bp_name = st.sidebar.text_input(t.get("bp_name_lbl", "Márka / Cégnév"), value=bp_parsed["name"], placeholder=t.get("bp_name_ph", "Pl.: ReelCraft"), key="bp_name_w")
@@ -765,7 +782,7 @@ elif current_user:
             except Exception as bp_err:
                 render_sidebar_card(f"⚠️ {bp_err}", "rose")
     st.sidebar.divider()
-    with st.sidebar.expander(f"💎 {t['api_box_title']}", expanded=False):
+    with st.sidebar.expander(t['api_box_title'], expanded=False):
         is_pro_account = current_user.get("plan") == "pro"
         used_count = int(current_user.get("free_uses", 0))
 
