@@ -82,7 +82,7 @@ UI_TEXTS = {
         "api_key_label": "Saját Gemini API kulcs (BYOK)",
         "run_btn": "🚀 Creator Pack generálása",
         "spinner": "Forrás elemzése és teljes Creator Pack felépítése...",
-        "warn_missing_input": "Add meg a YouTube-videó URL-jét, vagy illessz be kézi forrásszöveget.",
+        "warn_missing_input": "Illessz be kézi forrásszöveget (cikk, jegyzet, poszt, felirat) — vagy adj meg egy érvényes YouTube-videó URL-t/ID-t.",
         "warn_empty_text": "A forrásszöveg üres.",
         "warn_limit_reached": "🔒 A fiókod elérte az ingyenes próba limitet ({limit} generálás). Aktiválj egy **Pro Hozzáférési Kódot** a bal oldali sávban (tartósan Pro lesz a fiókod), vagy adj meg saját Gemini API-kulcsot a Haladó beállításoknál!",
         "warn_yt_block": "A felhős szerverről most nem sikerült automatikusan lekérni a YouTube-feliratot (a YouTube gyakran korlátozza a felhős IP-kéréseket). Nyisd meg a lent kinyílt **Haladó beállítások** részt, kattints a **Mintaforrás betöltése** gombra vagy másold be a saját szövegedet, és indítsd újra a generálást!",
@@ -353,7 +353,7 @@ if "history_loaded_for" not in st.session_state:
 if "active_item" not in st.session_state:
     st.session_state.active_item = None
 if "show_advanced" not in st.session_state:
-    st.session_state.show_advanced = False
+    st.session_state.show_advanced = True
 if "manual_text_value" not in st.session_state:
     st.session_state.manual_text_value = ""
 if "user_email" not in st.session_state:
