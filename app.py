@@ -264,7 +264,7 @@ def generate_social_content(
         f"Kimeneti nyelv: {language_name} (kivéve az ai_video_prompts mezőt, ami mindig angol nyelvű legyen a videógenerátorok miatt!).\n"
         f"Elvárt stílus és hangnem: {tone_instruction}{extra}\n\n"
         "Fontos formázási és minőségi szabályok:\n"
-        "- Az ab_hooks mezőbe pontosan 3 eltérő megközelítésű, ütős nyitómondatot írj (1. kíváncsiság/rejtett tanulság, 2. direkt probléma/ajánlat, 3. sztori/helyi vagy közösségi kötődés).\n"
+        "- Az ab_hooks mezőbe pontosan 3 eltérő megközelítésű, ütős nyitómondatot írj (1. kíváncsiság/rejtett tanulság, 2. direkt probléma/ajánlat, 3. sztori/helyi vagy közösségi kötődés), és mindhárom hook tartsa be a megadott tegező/magázó formát.\n"
         "- A Facebook és LinkedIn posztok legyenek lendületesek, ízlésesek, figyelemfelkeltők és könnyen átfuthatók: erős, görgetés-megállító első sor, rövid bekezdések, szellős térközök, és beszédes emojik (pl. 🔥, 💡, 📍, 👇) vagy '•' / '▪️' listajelek.\n"
         "- Kerüld a hosszú CSUPA NAGYBETŰS mondatokat és a '**' csillagokat; legfeljebb 1-2 rövid címszót vagy kulcsszót emelj ki ízlésesen.\n"
         "- A márkaprofil mezőit okosan használd: a Cégnév mezőt használd márkanévként (de ne ismételd minden mondatban), a Profil / leírás és Stílus mezőket csak háttérként és hangnemként alkalmazd (SOHA ne másold be őket szó szerint mondatközi töltelékként), a Cím / Telefon / E-mail / Web adatokat pedig csak oda építsd be, ahol természetes (pl. poszt vége, leírás, hírlevél), ne a rövid videós hookba.\n"
