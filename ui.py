@@ -796,11 +796,10 @@ with top_lang_col:
 
 _logo_uri = _get_logo_data_uri()
 _hero_logo_html = (
-    f'<div style="margin-bottom:1rem;max-width:340px;">'
     f'<img src="{_logo_uri}" alt="ReelCraft Logo" '
-    f'style="display:block;width:100%;height:auto;max-height:170px;'
-    f'object-fit:contain;border-radius:16px;'
-    f'box-shadow:0 12px 28px rgba(0,0,0,0.38);" /></div>'
+    f'style="display:block;width:auto;max-width:320px;max-height:150px;'
+    f'margin-bottom:0.9rem;border:none;outline:none;border-radius:10px;'
+    f'object-fit:contain;box-shadow:0 6px 18px rgba(0,0,0,0.32);" />'
     if _logo_uri else ""
 )
 st.markdown(
