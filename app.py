@@ -30,10 +30,11 @@ LANG_MAP = {
 }
 
 def format_social_unicode(text: str) -> str:
-    # A nyers **...** Markdown csillagokat eltávolítjuk, hogy Facebookon és LinkedInen
-    # tiszta, egységes, ékezethű szöveg jelenjen meg félresikerült Unicode betűk nélkül.
+    # Tiszta, ékezethű posztformázás: eltávolítjuk a nyers csillagokat,
+    # szebb listajelekre cseréljük a nyers '- ' sorokat, és kisimítjuk a felesleges üres sorokat.
     cleaned = re.sub(r"\*\*(.+?)\*\*", r"\1", text, flags=re.DOTALL)
     cleaned = re.sub(r"\*(.+?)\*", r"\1", cleaned, flags=re.DOTALL)
+    cleaned = re.sub(r"(?m)^-\s+", "• ", cleaned)
     cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
     return cleaned.strip()
 
@@ -246,7 +247,9 @@ def generate_social_content(
         f"Elvárt stílus és hangnem: {tone_instruction}{extra}\n\n"
         "Fontos formázási és minőségi szabályok:\n"
         "- Az ab_hooks mezőbe pontosan 3 eltérő megközelítésű, ütős nyitómondatot írj (1. kíváncsiság/rejtett tanulság, 2. direkt probléma/ajánlat, 3. sztori/helyi vagy közösségi kötődés).\n"
-        "- A Facebook és LinkedIn posztok legyenek lendületesek, figyelemfelkeltők és könnyen átfuthatók: az első sor azonnal fogja meg a figyelmet, a fő gondolatokat NAGYBETŰS kiemeléssel, rövid bekezdésekkel és beszédes emojikkal/listajelekkel emeld ki (ne használj ** csillagokat).\n"
+        "- A Facebook és LinkedIn posztok legyenek lendületesek, ízlésesek, figyelemfelkeltők és könnyen átfuthatók: erős, görgetés-megállító első sor, rövid bekezdések, szellős térközök, és beszédes emojik (pl. 🔥, 💡, 📍, 👇) vagy '•' / '▪️' listajelek.\n"
+        "- Kerüld a hosszú CSUPA NAGYBETŰS mondatokat és a '**' csillagokat; legfeljebb 1-2 rövid címszót vagy kulcsszót emelj ki ízlésesen.\n"
+        "- Ha a márkaprofilban stílusleírás szerepel (pl. 'tegeződő, barátságos stílus'), azt stílusként alkalmazd, NE írd bele szó szerint a poszt szövegébe.\n"
         "- A Facebook poszt záruljon egy konkrét, vitaindító vagy élményre kérdező kérdéssel, és kerülje a sablonos 'Sziasztok!' kezdést.\n"
         "- Ne találj ki olyan tényt, árat vagy dátumot, ami nem szerepel a forrásszövegben.\n\n"
         f"Forrásszöveg:\n{transcript[:35000]}"
