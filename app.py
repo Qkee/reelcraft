@@ -31,8 +31,10 @@ class SocialOutputs(BaseModel):
     short_video_hook: str = Field(description="Figyelemfelkeltő első 3 másodperces mondat TikTok/Reels videóhoz")
     short_video_script: str = Field(description="Pörgős, 30-45 másodperces rövid videószkript")
     visual_cues: list[str] = Field(description="3-5 konkrét vágási, képi vagy B-roll tipp a rövid videóhoz")
+    youtube_shorts_pack: str = Field(description="Rövid videós címötletek és tömör leírás hashtagekkel")
     linkedin_post: str = Field(description="Szakmai, strukturált LinkedIn poszt releváns hashtagekkel")
     x_thread: list[str] = Field(description="3-5 rövid, ütős bejegyzésből álló X/Twitter szál")
+    newsletter_draft: str = Field(description="Rövid, értékadó hírlevél-vázlat tárgysorral és fő tanulságokkal")
 
 
 def extract_video_id(url_or_id: str) -> str:
@@ -81,8 +83,8 @@ def generate_social_content(
 
     extra_block = f"\nTovábbi célközönség / stílus instrukció: {custom_note.strip()}" if custom_note.strip() else ""
     prompt = f"""
-    Az alábbi forrásszöveg (videóleirat vagy tartalmi kivonat) alapján készíts {lang_name} nyelvű közösségi média tartalmakat.
-    Minden mező (hook, szkript, vágási tippek, LinkedIn poszt, X thread) kizárólag {lang_name} nyelven íródjon.
+    Az alábbi forrásszöveg (videóleirat vagy tartalmi kivonat) alapján készíts {lang_name} nyelvű tartalomcsomagot.
+    Minden mező kizárólag {lang_name} nyelven íródjon.
     Stílus és hangnem: {tone_desc}.{extra_block}
     Tartsd meg a lényegi tanulságokat, legyél tömör és természetes.
 
@@ -132,8 +134,10 @@ def save_outputs(source_id: str, tone_slug: str, lang_slug: str, result: SocialO
         f"## TikTok / Reels Hook\n{result.short_video_hook}\n\n"
         f"## TikTok / Reels Szkript\n{result.short_video_script}\n\n"
         f"## Vágási / vizuális tippek\n{cues_md}\n\n"
+        f"## Rövid videós cím és leírás\n{result.youtube_shorts_pack}\n\n"
         f"## LinkedIn Poszt\n{result.linkedin_post}\n\n"
-        f"## X Thread\n{thread_md}\n"
+        f"## X Thread\n{thread_md}\n\n"
+        f"## Hírlevél-vázlat\n{result.newsletter_draft}\n"
     )
     md_path.write_text(md_content, encoding="utf-8")
     return json_path, md_path
@@ -166,10 +170,14 @@ if __name__ == "__main__":
     print("\n--- VÁGÁSI / VIZUÁLIS TIPPEK ---")
     for cue in result.visual_cues:
         print(f"- {cue}")
+    print("\n--- RÖVID VIDEÓS CÍM ÉS LEÍRÁS ---")
+    print(result.youtube_shorts_pack)
     print("\n--- LINKEDIN POSZT ---")
     print(result.linkedin_post)
     print("\n--- X THREAD ---")
     for idx, tweet in enumerate(result.x_thread, 1):
         print(f"{idx}. {tweet}")
+    print("\n--- HÍRLEVÉL-VÁZLAT ---")
+    print(result.newsletter_draft)
 
     print(f"\nMentve: {json_file} és {md_file}")

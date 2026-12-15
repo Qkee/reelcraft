@@ -1,4 +1,5 @@
 ﻿import json
+from datetime import datetime
 from pathlib import Path
 import streamlit as st
 from dotenv import load_dotenv
@@ -15,22 +16,24 @@ load_dotenv()
 
 st.set_page_config(page_title="ReelCraft", page_icon="🎬", layout="wide")
 st.title("🎬 ReelCraft – AI tartalom-újrageneráló")
-st.caption("YouTube-videó leiratából vagy saját szövegből rövid videós szkriptek, LinkedIn-poszt és X-szál.")
+st.caption("YouTube-videó leiratából vagy saját szövegből rövid videós szkriptek, LinkedIn-poszt, X-szál és hírlevél.")
 
-st.sidebar.header("🗂️ Korábbi generálások")
-out_dir = Path("outputs")
-saved_mds = sorted(out_dir.glob("*.md"), key=lambda p: p.stat().st_mtime, reverse=True) if out_dir.exists() else []
-if saved_mds:
-    selected_md = st.sidebar.selectbox(
-        "Válassz egy mentett fájlt",
-        options=saved_mds,
-        format_func=lambda p: p.name,
+if "history" not in st.session_state:
+    st.session_state.history = []
+
+st.sidebar.header("🗂️ Munkamenet előzményei")
+if st.session_state.history:
+    labels = [item["label"] for item in st.session_state.history]
+    selected_idx = st.sidebar.selectbox(
+        "Válassz egy mostani generálást",
+        options=range(len(labels)),
+        format_func=lambda idx: labels[idx],
     )
-    if selected_md:
-        with st.sidebar.expander("Előnézet megnyitása", expanded=False):
-            st.markdown(selected_md.read_text(encoding="utf-8"))
+    chosen = st.session_state.history[selected_idx]
+    with st.sidebar.expander("Előnézet megnyitása", expanded=False):
+        st.markdown(chosen["markdown"])
 else:
-    st.sidebar.info("Még nincs mentett fájl az outputs/ mappában.")
+    st.sidebar.info("A jelenlegi munkamenetben még nem történt generálás.")
 
 url_input = st.text_input(
     "YouTube videó URL vagy ID",
@@ -65,7 +68,7 @@ with st.expander("⚙️ Haladó beállítások (kézi szöveg / saját Gemini A
         placeholder="Másold be ide a videó átiratát vagy jegyzeteit...",
     )
     custom_api_key = st.text_input(
-        "Saját Gemini API kulcs (opcionális – ha üres, a .env fájlt használja)",
+        "Saját Gemini API kulcs (opcionális – ha üres, a környezeti / .env kulcsot használja)",
         type="password",
     )
 
@@ -97,21 +100,36 @@ if st.button("Generálás indítása", type="primary"):
                     api_key=custom_api_key,
                 )
                 json_path, md_path = save_outputs(source_id, tone_slug, lang_slug, result)
+                md_text = md_path.read_text(encoding="utf-8")
+                json_text = json.dumps(result.model_dump(), ensure_ascii=False, indent=2)
 
-            st.success(f"Kész! Mentve a lemezre: `{md_path}` és `{json_path}`")
+                stamp_short = datetime.now().strftime("%H:%M:%S")
+                st.session_state.history.insert(
+                    0,
+                    {
+                        "label": f"{source_id} ({tone_slug}, {lang_slug}) – {stamp_short}",
+                        "markdown": md_text,
+                        "json": json_text,
+                        "md_name": md_path.name,
+                        "json_name": json_path.name,
+                        "result": result,
+                    },
+                )
+
+            st.success("Kész! A tartalomcsomag legenerálva és letölthető.")
 
             dl1, dl2 = st.columns(2)
             with dl1:
                 st.download_button(
                     label="⬇️ Markdown letöltése (.md)",
-                    data=md_path.read_text(encoding="utf-8"),
+                    data=md_text,
                     file_name=md_path.name,
                     mime="text/markdown",
                 )
             with dl2:
                 st.download_button(
                     label="⬇️ JSON letöltése (.json)",
-                    data=json.dumps(result.model_dump(), ensure_ascii=False, indent=2),
+                    data=json_text,
                     file_name=json_path.name,
                     mime="application/json",
                 )
@@ -127,12 +145,18 @@ if st.button("Generálás indítása", type="primary"):
             cues_text = "\n".join(f"• {cue}" for cue in result.visual_cues)
             st.code(cues_text, language="text")
 
+            st.subheader("Rövid videós cím és leírás")
+            st.code(result.youtube_shorts_pack, language="text")
+
             st.subheader("LinkedIn Poszt")
             st.code(result.linkedin_post, language="text")
 
             st.subheader("X Thread")
             thread_text = "\n\n".join(f"{i + 1}. {item}" for i, item in enumerate(result.x_thread))
             st.code(thread_text, language="text")
+
+            st.subheader("Hírlevél-vázlat")
+            st.code(result.newsletter_draft, language="text")
 
         except ValueError as ve:
             st.warning(f"Bemeneti hiba: {ve}")
