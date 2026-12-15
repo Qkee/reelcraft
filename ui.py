@@ -605,6 +605,239 @@ t = UI_TEXTS.get(st.session_state.ui_lang, UI_TEXTS["hu"])
 
 st.set_page_config(page_title=t["page_title"], page_icon="🎬", layout="wide")
 
+st.markdown(
+    """
+<style>
+    /* ReelCraft – Modern Creator Studio (színátmenetes felület + hófehér inputok/választók) */
+    .stApp {
+        background: linear-gradient(135deg, #e8eefc 0%, #f5f7fc 48%, #dff1fc 100%) !important;
+        color: #0f172a !important;
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #f8faff 0%, #eef2ff 100%) !important;
+        border-right: 1px solid #dbe4f3 !important;
+    }
+
+    .stApp h1, .stApp h2, .stApp h3, .stApp h4,
+    .stApp p, .stApp label,
+    [data-testid="stSidebar"] h1,
+    [data-testid="stSidebar"] h2,
+    [data-testid="stSidebar"] h3,
+    [data-testid="stSidebar"] label,
+    [data-testid="stSidebar"] p {
+        color: #0f172a !important;
+    }
+
+    .stCaption, [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] * {
+        color: #475569 !important;
+    }
+
+    /* Felső Streamlit toolbar (Share, GitHub, menü) elrejtése */
+    [data-testid="stToolbar"],
+    [data-testid="stDecoration"],
+    [data-testid="stStatusWidget"],
+    #MainMenu,
+    footer {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    header[data-testid="stHeader"] {
+        background: transparent !important;
+        height: 2.2rem !important;
+    }
+
+    .block-container {
+        padding-top: 1.2rem !important;
+    }
+
+    /* Hero banner és 4 kártyás kiemelő rács */
+    .rc-hero {
+        background: linear-gradient(135deg, #ffffff 0%, #eef2ff 55%, #e0f2fe 100%);
+        border: 1px solid #dbeafe;
+        border-radius: 20px;
+        padding: 1.75rem 2rem;
+        margin: 0.35rem 0 1.25rem 0;
+        box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.10);
+    }
+
+    .rc-hero-title {
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        color: #0f172a !important;
+        margin: 0 0 0.5rem 0;
+    }
+
+    .rc-hero-sub {
+        font-size: 1rem;
+        line-height: 1.55;
+        color: #334155 !important;
+        margin: 0 0 1.35rem 0;
+        max-width: 78ch;
+    }
+
+    .rc-metric-row {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.85rem;
+    }
+
+    @media (max-width: 900px) {
+        .rc-metric-row {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    .rc-metric-box {
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 0.9rem 1rem;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .rc-metric-val {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #4338ca !important;
+        line-height: 1.25;
+        margin-bottom: 0.25rem;
+    }
+
+    .rc-metric-lbl {
+        font-size: 0.84rem;
+        line-height: 1.35;
+        color: #475569 !important;
+    }
+
+    /* Kártyák és expanderek */
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(241, 245, 254, 0.90) 100%) !important;
+        border: 1px solid #dbe3f4 !important;
+        border-radius: 16px !important;
+        box-shadow: 0 6px 20px -8px rgba(30, 41, 59, 0.08) !important;
+    }
+
+    [data-testid="stExpander"],
+    [data-testid="stExpander"] > details,
+    [data-testid="stExpander"] summary,
+    [data-testid="stExpander"] [data-testid="stExpanderDetails"] {
+        background: linear-gradient(180deg, #ffffff 0%, #f4f7fe 100%) !important;
+        color: #0f172a !important;
+        border-color: #dbe3f4 !important;
+        border-radius: 12px !important;
+    }
+
+    [data-testid="stExpander"] summary:hover {
+        background-color: #f8fafc !important;
+    }
+
+    /* Beviteli mezők, szövegmezők, lenyílók – garantált tiszta fehér (#ffffff), dupla keret nélkül */
+    [data-baseweb="input"],
+    [data-baseweb="textarea"],
+    [data-baseweb="select"] > div {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 10px !important;
+        box-shadow: none !important;
+    }
+
+    [data-baseweb="input"] > div,
+    [data-baseweb="textarea"] > div,
+    [data-baseweb="input"] input,
+    [data-baseweb="textarea"] textarea,
+    [data-baseweb="select"] input,
+    [data-baseweb="select"] > div > div,
+    input,
+    textarea {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        border: none !important;
+        box-shadow: none !important;
+        outline: none !important;
+    }
+
+    input::placeholder, textarea::placeholder {
+        color: #64748b !important;
+        opacity: 1 !important;
+    }
+
+    /* Gombok */
+    .stButton > button,
+    .stDownloadButton > button {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 10px !important;
+        font-weight: 600 !important;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important;
+        transition: all 0.15s ease !important;
+    }
+
+    .stButton > button *,
+    .stDownloadButton > button * {
+        color: #0f172a !important;
+    }
+
+    .stButton > button:hover,
+    .stDownloadButton > button:hover {
+        background-color: #eef2ff !important;
+        border-color: #6366f1 !important;
+        color: #3730a3 !important;
+    }
+
+    .stButton > button:hover *,
+    .stDownloadButton > button:hover * {
+        color: #3730a3 !important;
+    }
+
+    /* Fülek */
+    button[data-baseweb="tab"] {
+        color: #475569 !important;
+        font-weight: 600 !important;
+    }
+
+    button[data-baseweb="tab"][aria-selected="true"] {
+        color: #4338ca !important;
+        border-bottom-color: #4338ca !important;
+    }
+
+    /* Kimeneti és kódblokkok */
+    div[data-testid="stCode"],
+    div[data-testid="stCode"] > div,
+    div[data-testid="stCode"] pre,
+    div[data-testid="stCode"] code,
+    div[data-testid="stCode"] pre span,
+    div[data-testid="stCode"] code span,
+    .stCodeBlock,
+    .stCodeBlock pre,
+    .stCodeBlock code,
+    .stCodeBlock pre span,
+    .stCodeBlock code span {
+        background-color: #0f172a !important;
+        background: #0f172a !important;
+        color: #f8fafc !important;
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    div[data-testid="stCode"],
+    .stCodeBlock {
+        border: 1px solid #1e293b !important;
+        border-radius: 12px !important;
+    }
+</style>
+""",
+    unsafe_allow_html=True,
+)
+
 
 
 _hero_html_body = textwrap.dedent(f"""
