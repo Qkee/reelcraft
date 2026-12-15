@@ -481,6 +481,38 @@ def build_markdown(source_id: str, tone_slug: str, lang_slug: str, result: Socia
     )
 
 
+def _break_lines_readable(val: object, paragraph_mode: bool = False) -> str:
+    s = str(val or "").strip()
+    if not s:
+        return ""
+    out_lines = []
+    for raw_line in s.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if line.startswith(("-", "*", "•")) or (len(line) > 2 and line[0].isdigit() and line[1:3] in (". ", ") ")):
+            out_lines.append(line)
+            continue
+        buf = []
+        i = 0
+        n = len(line)
+        while i < n:
+            ch = line[i]
+            buf.append(ch)
+            if ch in ".!?" and (i + 1 == n or line[i + 1] == " "):
+                piece = "".join(buf).strip()
+                if piece and not (len(piece) <= 3 and piece[:-1].isdigit()):
+                    out_lines.append(piece)
+                    buf = []
+            i += 1
+        if buf:
+            tail = "".join(buf).strip()
+            if tail:
+                out_lines.append(tail)
+    sep = "\n\n" if paragraph_mode else "  \n"
+    return sep.join(out_lines)
+
+
 def _hydrate_history_from_db(email: str) -> list[dict]:
     items: list[dict] = []
     for row in get_user_generations(email, limit=HISTORY_LIMIT):
