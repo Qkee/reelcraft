@@ -5,10 +5,10 @@ from dotenv import load_dotenv
 from app import (
     TONE_MAP,
     LANG_MAP,
+    SocialOutputs,
     extract_video_id,
     get_transcript,
     generate_social_content,
-    save_outputs,
 )
 
 load_dotenv()
@@ -20,6 +20,22 @@ PRESET_MAP = {
     "founder_b2b": ("Alapítók / B2B LinkedIn közönség", "Üzleti érték, tanulságok, tiszta struktúra és döntéshozóknak szóló hangvétel."),
     "podcast_clip": ("Podcast / interjú kivonat", "Beszélgetős, emberközeli, kiemelve a legütősebb gondolatokat és idézeteket."),
 }
+
+
+def build_markdown(source_id: str, tone_slug: str, lang_slug: str, result: SocialOutputs) -> str:
+    cues_md = "\n".join(f"- {cue}" for cue in result.visual_cues)
+    thread_md = "\n".join(f"{i + 1}. {item}" for i, item in enumerate(result.x_thread))
+    return (
+        f"# ReelCraft kimenet – `{source_id}` ({tone_slug}, {lang_slug})\n\n"
+        f"## TikTok / Reels Hook\n{result.short_video_hook}\n\n"
+        f"## TikTok / Reels Szkript\n{result.short_video_script}\n\n"
+        f"## Vágási / vizuális tippek\n{cues_md}\n\n"
+        f"## Rövid videós cím és leírás\n{result.youtube_shorts_pack}\n\n"
+        f"## LinkedIn Poszt\n{result.linkedin_post}\n\n"
+        f"## X Thread\n{thread_md}\n\n"
+        f"## Hírlevél-vázlat\n{result.newsletter_draft}\n"
+    )
+
 
 st.set_page_config(page_title="ReelCraft – Creator Pack", page_icon="🎬", layout="wide")
 st.title("🎬 ReelCraft – AI tartalom-újrageneráló")
@@ -67,9 +83,11 @@ custom_note = st.text_input(
 )
 
 with st.expander("⚙️ Haladó beállítások (kézi szöveg / saját Gemini API kulcs – BYOK)", expanded=st.session_state.show_advanced):
-    st.caption(
-        "BYOK (Bring Your Own Key): megadhatod a saját Google Gemini API-kulcsodat (a Google AI Studio-ban hozható létre). "
-        "Ha üresen hagyod, az alkalmazás az alapértelmezett kulcsot használja."
+    st.markdown(
+        "**BYOK (Bring Your Own Key) – 3 gyors lépés:**\n"
+        "1. Nyisd meg a **Google AI Studio** felületét a Google-fiókoddal.\n"
+        "2. Kattints a **Get API key** menüpontra, és hozz létre egy új kulcsot.\n"
+        "3. Illeszd be az alábbi mezőbe (így a saját kvótádat használod, extra közvetítői díj nélkül)."
     )
     manual_text = st.text_area(
         "Kézi leirat vagy forrásszöveg (YouTube-blokk vagy hiányzó felirat esetén ezt használja)",
@@ -108,17 +126,21 @@ if st.button("🚀 Creator Pack generálása", type="primary"):
                     custom_note,
                     api_key=custom_api_key,
                 )
-                json_path, md_path = save_outputs(source_id, tone_slug, lang_slug, result)
-                md_text = md_path.read_text(encoding="utf-8")
+
+                stamp_full = datetime.now().strftime("%Y%m%d_%H%M%S")
+                stamp_short = datetime.now().strftime("%H:%M:%S")
+                safe_id = "".join(ch if ch.isalnum() or ch in ("_", "-") else "_" for ch in source_id)[:24] or "custom_text"
+                base_name = f"{safe_id}_{tone_slug}_{lang_slug}_{stamp_full}"
+
+                md_text = build_markdown(source_id, tone_slug, lang_slug, result)
                 json_text = json.dumps(result.model_dump(), ensure_ascii=False, indent=2)
 
-                stamp_short = datetime.now().strftime("%H:%M:%S")
                 new_item = {
                     "label": f"{source_id} ({tone_slug}, {lang_slug}) – {stamp_short}",
                     "markdown": md_text,
                     "json": json_text,
-                    "md_name": md_path.name,
-                    "json_name": json_path.name,
+                    "md_name": f"{base_name}.md",
+                    "json_name": f"{base_name}.json",
                     "result": result,
                 }
                 st.session_state.history.insert(0, new_item)
