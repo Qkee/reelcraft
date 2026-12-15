@@ -14,6 +14,14 @@ from app import (
 
 load_dotenv()
 
+PRESET_MAP = {
+    "egyedi": ("Egyedi / nincs előbeállítás", ""),
+    "tech_builder": ("Tech / mérnöki tartalomkészítők", "Gyakorlatias, műszaki szemléletű, konkrét tanulságokkal mérnököknek és építőknek."),
+    "shorts_creator": ("Rövid videós / YouTube Shorts csatorna", "Maximális megtartás, azonnali hook, feszes tempó, vágásra kész fókusz."),
+    "founder_b2b": ("Alapítók / B2B LinkedIn közönség", "Üzleti érték, tanulságok, tiszta struktúra és döntéshozóknak szóló hangvétel."),
+    "podcast_clip": ("Podcast / interjú kivonat", "Beszélgetős, emberközeli, kiemelve a legütősebb gondolatokat és idézeteket."),
+}
+
 st.set_page_config(page_title="ReelCraft", page_icon="🎬", layout="wide")
 st.title("🎬 ReelCraft – AI tartalom-újrageneráló")
 st.caption("YouTube-videó leiratából vagy saját szövegből rövid videós szkriptek, LinkedIn-poszt, X-szál és hírlevél.")
@@ -56,8 +64,16 @@ with col2:
         format_func=lambda k: f"{LANG_MAP[k][1].capitalize()} ({LANG_MAP[k][0]})",
     )
 
+preset_key = st.selectbox(
+    "Célközönség / sablon előbeállítás",
+    options=list(PRESET_MAP.keys()),
+    index=0,
+    format_func=lambda k: PRESET_MAP[k][0],
+)
+
 custom_note = st.text_input(
     "Opcionális célközönség vagy extra instrukció",
+    value=PRESET_MAP[preset_key][1],
     placeholder="Pl.: gyakorlatias, mérnöki szemmel, vagy kezdő tartalomkészítőknek",
 )
 
