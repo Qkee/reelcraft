@@ -287,7 +287,7 @@ def generate_social_content(
         "  Hashtagek: [3-5 releváns hashtag]\n"
         "- Facebook Poszt (facebook_post): közvetlen, emberi hangvételű, görgetés-megállító első sorral, rövid 1-2 mondatos bekezdésekkel, "
         "ízletes tagolással és egyetlen konkrét, vitaindító zárókérdéssel (kerüld a 'Sziasztok!' kezdést).\n"
-        "- LinkedIn Poszt (linkedin_post): szakmai, strukturált, tapasztalati alapú felépítés (erős nyitó állítás -> probléma háttere -> 3 pontos gyakorlati tanulság -> egyetlen tömör konklúzió és CTA egyetlen lezáró gondolatban, szétaprózott sorok nélkül).\n"
+        "- LinkedIn Poszt (linkedin_post): szakmai, strukturált, tapasztalati alapú felépítés (erős nyitó állítás -> probléma háttere -> 3 pontos gyakorlati tanulság -> egyetlen, határozott és konkrét cselekvésre hívó zárósor, szétaprózott sorok nélkül).\n"
         "- AI Videópromptok (ai_video_prompts): pontosan 4 angol nyelvű, modern videógenerátorokra (Veo 3, Runway Gen-4, Kling 3.0) optimalizált rendezői snitt-leírás "
         "(1. Hook közelkép, 2. Feszültség/probléma szituáció, 3. Megoldás/munkafolyamat akcióban, 4. Magabiztos lezárás). "
         "Minden egyes prompt kövesse ezt a képletet: "
