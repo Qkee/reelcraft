@@ -466,18 +466,25 @@ def build_markdown(source_id: str, tone_slug: str, lang_slug: str, result: Socia
     cues_md = "\n".join(f"- {cue}" for cue in result.visual_cues)
     prompts_md = "\n".join(f"- {p}" for p in result.ai_video_prompts)
     thread_md = "\n".join(f"{i + 1}. {item}" for i, item in enumerate(result.x_thread))
+    hook_fmt = _break_lines_readable(result.short_video_hook, paragraph_mode=False)
+    script_fmt = _break_lines_readable(result.short_video_script, paragraph_mode=True)
+    yt_fmt = _break_lines_readable(result.youtube_shorts_pack, paragraph_mode=False)
+    fb_fmt = _break_lines_readable(result.facebook_post, paragraph_mode=True)
+    li_fmt = _break_lines_readable(result.linkedin_post, paragraph_mode=True)
+    news_fmt = _break_lines_readable(result.newsletter_draft, paragraph_mode=True)
+
     return (
         f"# ReelCraft kimenet – `{source_id}` ({tone_slug}, {lang_slug})\n\n"
         f"## A/B Hook variációk\n{hooks_md}\n\n"
-        f"## TikTok / Reels Hook\n{result.short_video_hook}\n\n"
-        f"## TikTok / Reels Szkript\n{result.short_video_script}\n\n"
+        f"## TikTok / Reels Hook\n{hook_fmt}\n\n"
+        f"## TikTok / Reels Szkript\n{script_fmt}\n\n"
         f"## Vágási / vizuális tippek\n{cues_md}\n\n"
-        f"## Rövid videós cím és leírás\n{result.youtube_shorts_pack}\n\n"
-        f"## Facebook Poszt\n{result.facebook_post}\n\n"
-        f"## LinkedIn Poszt\n{result.linkedin_post}\n\n"
+        f"## Rövid videós cím és leírás\n{yt_fmt}\n\n"
+        f"## Facebook Poszt\n{fb_fmt}\n\n"
+        f"## LinkedIn Poszt\n{li_fmt}\n\n"
         f"## AI Videópromptok\n{prompts_md}\n\n"
         f"## X Thread\n{thread_md}\n\n"
-        f"## Hírlevél-vázlat\n{result.newsletter_draft}\n"
+        f"## Hírlevél-vázlat\n{news_fmt}\n"
     )
 
 
@@ -767,6 +774,17 @@ st.markdown(
             div[data-baseweb="textarea"] textarea::placeholder {
                 color: rgba(203, 213, 225, 0.68) !important;
                 opacity: 1 !important;
+            }
+
+            
+            div[data-testid="stCode"] pre,
+            div[data-testid="stCode"] code,
+            .stCodeBlock pre,
+            .stCodeBlock code,
+            pre code {
+                white-space: pre-wrap !important;
+                word-break: break-word !important;
+                overflow-wrap: anywhere !important;
             }
 
             </style>
@@ -1178,7 +1196,7 @@ if current_user and is_admin_user(current_user["email"]) and st.session_state.ge
                         admin_delete_generation(chosen_g["id"])
                         st.rerun()
                 with st.expander("📄 Teljes generált tartalom előnézete", expanded=True):
-                    st.code(chosen_g.get("markdown_text", ""), language="markdown")
+                    st.code(chosen_g.get("markdown_text", ""), language="markdown", wrap_lines=True)
             else:
                 st.info("Még nincs mentett generálás a rendszerben.")
     st.stop()
@@ -1409,44 +1427,44 @@ if active:
 
         with tab_all:
             st.caption(t["copy_hint"])
-            st.code(active["markdown"], language="markdown")
+            st.code(active["markdown"], language="markdown", wrap_lines=True)
 
         with tab_tiktok:
             st.markdown(f"#### {t['h_ab_hooks']}")
             hooks_text = "\n\n".join(f"{i + 1}. {h}" for i, h in enumerate(res.ab_hooks))
-            st.code(hooks_text, language="text")
+            st.code(hooks_text, language="text", wrap_lines=True)
             st.markdown(f"#### {t['h_hook']}")
-            st.code(res.short_video_hook, language="text")
+            st.code(res.short_video_hook, language="text", wrap_lines=True)
             st.markdown(f"#### {t['h_script']}")
-            st.code(res.short_video_script, language="text")
+            st.code(res.short_video_script, language="text", wrap_lines=True)
             st.markdown(f"#### {t['h_cues']}")
             cues_text = "\n".join(f"• {cue}" for cue in res.visual_cues)
-            st.code(cues_text, language="text")
+            st.code(cues_text, language="text", wrap_lines=True)
 
         with tab_shorts:
             st.markdown(f"#### {t['h_shorts']}")
-            st.code(res.youtube_shorts_pack, language="text")
+            st.code(res.youtube_shorts_pack, language="text", wrap_lines=True)
 
         with tab_fb:
             st.markdown(f"#### {t['h_fb']}")
             st.caption(t["char_count"].format(chars=len(res.facebook_post), lines=len(res.facebook_post.splitlines())))
-            st.code(res.facebook_post, language="text")
+            st.code(res.facebook_post, language="text", wrap_lines=True)
 
         with tab_linkedin:
             st.markdown(f"#### {t['h_li']}")
             st.caption(t["char_count"].format(chars=len(res.linkedin_post), lines=len(res.linkedin_post.splitlines())))
-            st.code(res.linkedin_post, language="text")
+            st.code(res.linkedin_post, language="text", wrap_lines=True)
 
         with tab_prompts:
             st.markdown(f"#### {t['h_prompts']}")
             prompts_text = "\n\n".join(f"{i + 1}. {p}" for i, p in enumerate(res.ai_video_prompts))
-            st.code(prompts_text, language="text")
+            st.code(prompts_text, language="text", wrap_lines=True)
 
         with tab_x:
             st.markdown(f"#### {t['h_x']}")
             thread_text = "\n\n".join(f"{i + 1}. {item}" for i, item in enumerate(res.x_thread))
-            st.code(thread_text, language="text")
+            st.code(thread_text, language="text", wrap_lines=True)
 
         with tab_news:
             st.markdown(f"#### {t['h_news']}")
-            st.code(res.newsletter_draft, language="text")
+            st.code(res.newsletter_draft, language="text", wrap_lines=True)
