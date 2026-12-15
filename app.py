@@ -214,11 +214,11 @@ def generate_social_content(
         f"Forrásszöveg:\n{transcript[:35000]}"
     )
 
-    models_to_try = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"]
+    models_to_try = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3-flash-preview"]
     response = None
     last_exc = None
     for model_name in models_to_try:
-        for attempt in range(2):
+        for attempt in range(3):
             try:
                 response = client.models.generate_content(
                     model=model_name,
@@ -234,8 +234,8 @@ def generate_social_content(
             except Exception as call_exc:
                 last_exc = call_exc
                 err_str = str(call_exc)
-                if ("503" in err_str or "UNAVAILABLE" in err_str or "429" in err_str) and attempt == 0:
-                    time.sleep(1.5)
+                if ("503" in err_str or "UNAVAILABLE" in err_str or "429" in err_str) and attempt < 2:
+                    time.sleep(1.5 * (attempt + 1))
                     continue
                 break
         if response is not None and last_exc is None:
