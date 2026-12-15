@@ -313,6 +313,30 @@ def get_valid_pro_codes() -> set[str]:
     return {c.strip() for c in raw_codes.split(",") if c.strip()}
 
 
+def _build_smart_label(source_id: str, tone_slug: str, lang_slug: str, stamp_short: str, result: SocialOutputs, manual_text: str = "") -> str:
+    candidate = ""
+    for raw in [
+        result.short_video_hook,
+        result.youtube_shorts_pack.splitlines()[0] if result.youtube_shorts_pack.strip() else "",
+        result.facebook_post.splitlines()[0] if result.facebook_post.strip() else "",
+        manual_text.strip(),
+    ]:
+        cleaned = " ".join(str(raw or "").split())
+        cleaned = cleaned.lstrip("0123456789. )-#*•").strip()
+        if len(cleaned) >= 6:
+            candidate = cleaned
+            break
+
+    if candidate:
+        if len(candidate) > 38:
+            candidate = candidate[:38].rsplit(" ", 1)[0].strip() + "…"
+        prefix = candidate
+    else:
+        prefix = "Kézi szöveg" if source_id == "demo_or_manual" else source_id
+
+    return f"{prefix} ({tone_slug}, {lang_slug}) – {stamp_short}"
+
+
 def build_markdown(source_id: str, tone_slug: str, lang_slug: str, result: SocialOutputs) -> str:
     hooks_md = "\n".join(f"{i + 1}. {h}" for i, h in enumerate(result.ab_hooks))
     cues_md = "\n".join(f"- {cue}" for cue in result.visual_cues)
@@ -816,7 +840,7 @@ if run_clicked:
                     safe_id = "".join(ch if ch.isalnum() or ch in ("_", "-") else "_" for ch in source_id)[:24] or "custom_text"
                     base_name = f"{safe_id}_{tone_slug}_{lang_slug}_{stamp_full}"
 
-                    item_label = f"{source_id} ({tone_slug}, {lang_slug}) – {stamp_short}"
+                    item_label = _build_smart_label(source_id, tone_slug, lang_slug, stamp_short, result, manual_text=transcript)
                     md_name = f"{base_name}.md"
                     json_name = f"{base_name}.json"
                     md_text = build_markdown(source_id, tone_slug, lang_slug, result)
