@@ -114,7 +114,9 @@ UI_TEXTS = {
         "h_script": "Szkript (30–45 mp)",
         "h_cues": "Vágási / vizuális tippek",
         "h_shorts": "Shorts címötletek és leírás",
+        "tab_fb": "📘 Facebook",
         "h_li": "LinkedIn Poszt",
+        "h_fb": "Facebook Poszt",
         "h_x": "X / Twitter Szál",
         "h_news": "Hírlevél-vázlat",
     },
@@ -193,7 +195,9 @@ UI_TEXTS = {
         "h_script": "Script (30–45s)",
         "h_cues": "Editing / visual cues",
         "h_shorts": "Shorts titles & description",
+        "tab_fb": "📘 Facebook",
         "h_li": "LinkedIn Post",
+        "h_fb": "Facebook Post",
         "h_x": "X / Twitter Thread",
         "h_news": "Newsletter draft",
     },
@@ -296,7 +300,7 @@ def build_markdown(source_id: str, tone_slug: str, lang_slug: str, result: Socia
         f"## TikTok / Reels Szkript\n{result.short_video_script}\n\n"
         f"## Vágási / vizuális tippek\n{cues_md}\n\n"
         f"## Rövid videós cím és leírás\n{result.youtube_shorts_pack}\n\n"
-        f"## LinkedIn Poszt\n{result.linkedin_post}\n\n"
+        f"## LinkedIn Poszt\n{result.linkedin_post}\n\n"        f"## Facebook Poszt\n{result.facebook_post}\n\n"
         f"## X Thread\n{thread_md}\n\n"
         f"## Hírlevél-vázlat\n{result.newsletter_draft}\n"
     )
@@ -827,11 +831,12 @@ if active:
             )
 
         st.markdown("")
-        tab_all, tab_tiktok, tab_shorts, tab_linkedin, tab_x, tab_news = st.tabs([
+        tab_all, tab_tiktok, tab_shorts, tab_linkedin, tab_fb, tab_x, tab_news = st.tabs([
             t["tab_all"],
             t["tab_tiktok"],
             t["tab_shorts"],
             t["tab_linkedin"],
+            t["tab_fb"],
             t["tab_x"],
             t["tab_news"],
         ])
@@ -856,6 +861,10 @@ if active:
         with tab_linkedin:
             st.markdown(f"#### {t['h_li']}")
             st.code(res.linkedin_post, language="text")
+
+        with tab_fb:
+            st.markdown(f"#### {t['h_fb']}")
+            st.code(res.facebook_post, language="text")
 
         with tab_x:
             st.markdown(f"#### {t['h_x']}")

@@ -36,6 +36,7 @@ class SocialOutputs(BaseModel):
     visual_cues: list[str] = Field(description="3-5 konkrét vágási, képi vagy B-roll tipp a rövid videóhoz")
     youtube_shorts_pack: str = Field(description="Rövid videós címötletek és tömör leírás hashtagekkel")
     linkedin_post: str = Field(description="Szakmai, strukturált LinkedIn poszt releváns hashtagekkel")
+    facebook_post: str = Field(description="Közvetlen, sztorizós vagy közösségépítő Facebook poszt beszélgetésindító kérdéssel, mértékletes hashtagekkel")
     x_thread: list[str] = Field(description="3-5 rövid, ütős bejegyzésből álló X/Twitter szál")
     newsletter_draft: str = Field(description="Rövid, értékadó hírlevél-vázlat tárgysorral és fő tanulságokkal")
 
@@ -138,7 +139,7 @@ def save_outputs(source_id: str, tone_slug: str, lang_slug: str, result: SocialO
         f"## TikTok / Reels Szkript\n{result.short_video_script}\n\n"
         f"## Vágási / vizuális tippek\n{cues_md}\n\n"
         f"## Rövid videós cím és leírás\n{result.youtube_shorts_pack}\n\n"
-        f"## LinkedIn Poszt\n{result.linkedin_post}\n\n"
+        f"## LinkedIn Poszt\n{result.linkedin_post}\n\n"        f"## Facebook Poszt\n{result.facebook_post}\n\n"
         f"## X Thread\n{thread_md}\n\n"
         f"## Hírlevél-vázlat\n{result.newsletter_draft}\n"
     )
