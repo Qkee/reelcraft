@@ -552,6 +552,22 @@ st.markdown(
             transform: translateY(-1px) !important;
             box-shadow: 0 14px 28px rgba(79, 70, 229, 0.42) !important;
         }
+        div[data-testid="stExpander"] {
+            border-radius: 16px !important;
+            border: 1.5px solid rgba(124, 58, 237, 0.42) !important;
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.08) 0%, rgba(14, 165, 233, 0.07) 100%), rgba(255, 255, 255, 0.92) !important;
+            box-shadow: 0 10px 26px rgba(79, 70, 229, 0.10) !important;
+            margin-bottom: 1.15rem !important;
+            overflow: hidden !important;
+        }
+        div[data-testid="stExpander"] summary {
+            padding: 0.35rem 0.6rem !important;
+            font-weight: 700 !important;
+            color: #1e1b4b !important;
+        }
+        div[data-testid="stExpander"] summary:hover {
+            background: rgba(124, 58, 237, 0.07) !important;
+        }
         button[data-baseweb="tab"] {
             font-weight: 650 !important;
             border-radius: 10px 10px 0 0 !important;
@@ -719,7 +735,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-with st.expander(t["guide_title"], expanded=True):
+with st.expander(t["guide_title"], expanded=False):
     st.markdown(t["guide_intro"])
     g_col1, g_col2 = st.columns(2)
     with g_col1:
