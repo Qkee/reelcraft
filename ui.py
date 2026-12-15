@@ -195,6 +195,29 @@ def get_valid_pro_codes() -> set[str]:
     return {c.strip() for c in raw_codes.split(",") if c.strip()}
 
 
+def render_sidebar_card(text: str, accent: str = "indigo") -> None:
+    borders = {
+        "indigo": ("rgba(30, 41, 59, 0.92)", "rgba(167, 139, 250, 0.35)"),
+        "emerald": ("rgba(6, 78, 59, 0.72)", "rgba(52, 211, 153, 0.45)"),
+        "rose": ("rgba(127, 29, 29, 0.72)", "rgba(248, 113, 113, 0.45)"),
+    }
+    bg, border = borders.get(accent, borders["indigo"])
+    st.sidebar.markdown(
+        f"""
+        <div style="
+            background: {bg};
+            border: 1px solid {border};
+            border-radius: 12px;
+            padding: 0.72rem 0.85rem;
+            margin: 0.35rem 0 0.65rem 0;
+            color: #f8fafc;
+            font-size: 0.9rem;
+            line-height: 1.45;
+        ">{text}</div>
+        """,
+        unsafe_allow_html=True,
+    )
+
 def build_markdown(source_id: str, tone_slug: str, lang_slug: str, result: SocialOutputs) -> str:
     cues_md = "\n".join(f"- {cue}" for cue in result.visual_cues)
     thread_md = "\n".join(f"{i + 1}. {item}" for i, item in enumerate(result.x_thread))
@@ -411,9 +434,9 @@ is_pro_user = bool(pro_code_input and pro_code_input in valid_codes)
 
 if pro_code_input:
     if is_pro_user:
-        st.sidebar.success(t["pro_active"])
+        render_sidebar_card(t["pro_active"], "emerald")
     else:
-        st.sidebar.error(t["pro_invalid"])
+        render_sidebar_card(t["pro_invalid"], "rose")
 
 st.sidebar.divider()
 st.sidebar.markdown(f"### {t['hist_title']}")
@@ -428,7 +451,7 @@ if st.session_state.history:
         st.session_state.active_item = st.session_state.history[selected_idx]
         st.rerun()
 else:
-    st.sidebar.info(t["hist_empty"])
+    render_sidebar_card(t["hist_empty"], "indigo")
 
 # --- FŐ FELÜLET ---
 top_lang_col, _ = st.columns([1.6, 3.4])
@@ -531,9 +554,9 @@ with st.container(border=True):
     # Oldalsáv státusz frissítése a BYOK / Free keret alapján
     if not is_pro_user:
         if custom_api_key:
-            st.sidebar.success(t["byok_active"])
+            render_sidebar_card(t["byok_active"], "emerald")
         else:
-            st.sidebar.info(t["free_status"].format(used=st.session_state.free_uses, limit=FREE_TRIAL_LIMIT))
+            render_sidebar_card(t["free_status"].format(used=st.session_state.free_uses, limit=FREE_TRIAL_LIMIT), "indigo")
 
     st.markdown("")
     run_clicked = st.button(t["run_btn"], type="primary")
