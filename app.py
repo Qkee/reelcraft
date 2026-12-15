@@ -29,33 +29,11 @@ LANG_MAP = {
     "pt": ("pt", "portugál"),
 }
 
-_BOLD_UPPER = "𝗔𝗕𝗖𝗗𝗘𝗙𝗚𝗛𝗜𝗝𝗞𝗟𝗠𝗡𝗢𝗣𝗤𝗥𝗦𝗧𝗨𝗩𝗪𝗫𝗬𝗭"
-_BOLD_LOWER = "𝗮𝗯𝗰𝗱𝗲𝗳𝗴𝗵𝗶𝗷𝗸𝗹𝗺𝗻𝗼𝗽𝗾𝗿𝘀𝘁𝘂𝘃𝘄𝘅𝘆𝘇"
-_BOLD_DIGIT = "𝟬𝟭𝟮𝟯𝟰𝟱𝟲𝟳𝟴𝟵"
-
-
-def _to_unicode_bold(text: str) -> str:
-    out: list[str] = []
-    for ch in text:
-        code = ord(ch)
-        if 65 <= code <= 90:
-            out.append(_BOLD_UPPER[code - 65])
-        elif 97 <= code <= 122:
-            out.append(_BOLD_LOWER[code - 97])
-        elif 48 <= code <= 57:
-            out.append(_BOLD_DIGIT[code - 48])
-        else:
-            out.append(ch)
-    return "".join(out)
-
-
 def format_social_unicode(text: str) -> str:
-    cleaned = re.sub(
-        r"\*\*(.+?)\*\*",
-        lambda m: _to_unicode_bold(m.group(1)),
-        text,
-        flags=re.DOTALL,
-    )
+    # A nyers **...** Markdown csillagokat eltávolítjuk, hogy Facebookon és LinkedInen
+    # tiszta, egységes, ékezethű szöveg jelenjen meg félresikerült Unicode betűk nélkül.
+    cleaned = re.sub(r"\*\*(.+?)\*\*", r"\1", text, flags=re.DOTALL)
+    cleaned = re.sub(r"\*(.+?)\*", r"\1", cleaned, flags=re.DOTALL)
     cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
     return cleaned.strip()
 
@@ -268,7 +246,7 @@ def generate_social_content(
         f"Elvárt stílus és hangnem: {tone_instruction}{extra}\n\n"
         "Fontos formázási és minőségi szabályok:\n"
         "- Az ab_hooks mezőbe pontosan 3 eltérő megközelítésű, ütős nyitómondatot írj (1. kíváncsiság/rejtett tanulság, 2. direkt probléma/ajánlat, 3. sztori/helyi vagy közösségi kötődés).\n"
-        "- A Facebook és LinkedIn posztok legyenek lendületesek, figyelemfelkeltők és könnyen átfuthatók: az első sor azonnal fogja meg a figyelmet, a fő gondolatokat **dupla csillaggal** emeld ki, használj rövid bekezdéseket és beszédes emojikat/listajeleket.\n"
+        "- A Facebook és LinkedIn posztok legyenek lendületesek, figyelemfelkeltők és könnyen átfuthatók: az első sor azonnal fogja meg a figyelmet, a fő gondolatokat NAGYBETŰS kiemeléssel, rövid bekezdésekkel és beszédes emojikkal/listajelekkel emeld ki (ne használj ** csillagokat).\n"
         "- A Facebook poszt záruljon egy konkrét, vitaindító vagy élményre kérdező kérdéssel, és kerülje a sablonos 'Sziasztok!' kezdést.\n"
         "- Ne találj ki olyan tényt, árat vagy dátumot, ami nem szerepel a forrásszövegben.\n\n"
         f"Forrásszöveg:\n{transcript[:35000]}"
