@@ -318,3 +318,26 @@ def redeem_promo_code(code: str) -> bool:
         return True
     except Exception:
         return False
+
+def rename_user_generation(email: str, label_or_md_name: str, new_label: str) -> None:
+    clean_email = email.strip().lower()
+    clean_label = new_label.strip()
+    if not clean_label:
+        raise ValueError("Az új név nem lehet üres.")
+    enc_email = urllib.parse.quote(clean_email, safe="")
+    enc_md = urllib.parse.quote(label_or_md_name.strip(), safe="")
+    _supabase_request(
+        "PATCH",
+        f"generations?user_email=eq.{enc_email}&md_name=eq.{enc_md}",
+        payload={"label": clean_label},
+    )
+
+
+def delete_user_generation(email: str, md_name: str) -> None:
+    clean_email = email.strip().lower()
+    enc_email = urllib.parse.quote(clean_email, safe="")
+    enc_md = urllib.parse.quote(md_name.strip(), safe="")
+    _supabase_request(
+        "DELETE",
+        f"generations?user_email=eq.{enc_email}&md_name=eq.{enc_md}",
+    )

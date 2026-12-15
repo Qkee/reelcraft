@@ -26,6 +26,8 @@ from auth import (
     update_user_brand_profile,
     save_generation,
     get_user_generations,
+    rename_user_generation,
+    delete_user_generation,
     admin_list_users,
     admin_set_user_plan,
     admin_reset_free_uses,
@@ -729,6 +731,38 @@ if st.session_state.history:
     if st.sidebar.button(t["hist_load_btn"], use_container_width=True):
         st.session_state.active_item = st.session_state.history[selected_idx]
         st.rerun()
+
+    chosen_hist_item = st.session_state.history[selected_idx]
+    with st.sidebar.expander("✏️ Átnevezés / Törlés", expanded=False):
+        renamed_val = st.text_input(
+            "Új elnevezés",
+            value=chosen_hist_item["label"],
+            key=f"hist_rename_input_{selected_idx}",
+        )
+        hc1, hc2 = st.columns(2)
+        with hc1:
+            if st.button("💾 Mentés", use_container_width=True, key=f"hist_rename_save_{selected_idx}"):
+                try:
+                    if current_user and chosen_hist_item.get("md_name"):
+                        rename_user_generation(current_user["email"], chosen_hist_item["md_name"], renamed_val)
+                    st.session_state.history[selected_idx]["label"] = renamed_val.strip()
+                    if st.session_state.active_item and st.session_state.active_item.get("md_name") == chosen_hist_item.get("md_name"):
+                        st.session_state.active_item["label"] = renamed_val.strip()
+                    st.rerun()
+                except Exception as r_err:
+                    render_sidebar_card(f"⚠️ {r_err}", "rose")
+        with hc2:
+            if st.button("🗑️ Törlés", use_container_width=True, key=f"hist_del_btn_{selected_idx}"):
+                try:
+                    if current_user and chosen_hist_item.get("md_name"):
+                        delete_user_generation(current_user["email"], chosen_hist_item["md_name"])
+                    removed_md = chosen_hist_item.get("md_name")
+                    st.session_state.history.pop(selected_idx)
+                    if st.session_state.active_item and st.session_state.active_item.get("md_name") == removed_md:
+                        st.session_state.active_item = st.session_state.history[0] if st.session_state.history else None
+                    st.rerun()
+                except Exception as d_err:
+                    render_sidebar_card(f"⚠️ {d_err}", "rose")
 else:
     render_sidebar_card(t["hist_empty"], "indigo")
 
@@ -818,6 +852,10 @@ if current_user and is_admin_user(current_user["email"]) and st.session_state.ge
                             "Csomag": "🌟 PRO" if u.get("plan") == "pro" else "🎁 Free",
                             "Elhasznált próba": f"{u.get('free_uses', 0)} / {FREE_TRIAL_LIMIT}",
                             "Márkaprofil": (u.get("brand_profile") or "—")[:60],
+                            "Utolsó generálás": next(
+                                (str(g.get("created_at", ""))[:16].replace("T", " ") for g in all_gens if g.get("user_email") == u.get("email")),
+                                "—"
+                            ),
                             "Regisztrált": str(u.get("created_at", ""))[:19].replace("T", " "),
                         }
                         for u in filtered_users
@@ -972,6 +1010,16 @@ with st.expander(t["guide_title"], expanded=False):
 
 with st.container(border=True):
     st.markdown(f"### {t['step1_title']}")
+    with st.expander("🚀 30 másodperces ügyfél-indító (gyors példa helyi ajánlathoz)", expanded=False):
+        st.caption("Egy kattintással betölt egy kész, helyi street food / napi ajánlat példát a kézi szövegmezőbe, hogy azonnal kipróbálhasd.")
+        if st.button("🍔 Helyi napi ajánlat minta betöltése", key="starter_local_offer_btn"):
+            st.session_state.manual_text_value = (
+                "Ma 11:30-tól frissen sütjük a ropogós házi lecsós lángost és a sajtos-tejfölös klasszikust. "
+                "A szaftos tépett húsos szendvicsből is korlátozott adag készült. "
+                "Gyere be ebédre vagy délutáni beugróra, amíg a készlet tart!"
+            )
+            st.session_state.show_advanced = True
+            st.rerun()
     url_input = st.text_input(
         t["url_label"],
         placeholder=t["url_placeholder"],
