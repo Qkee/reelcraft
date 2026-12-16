@@ -1,12 +1,56 @@
+import base64
 import hashlib
-import textwrap
 import hmac
 import json
 import os
+import re
+import textwrap
 from datetime import datetime
-import streamlit as st
-import base64
 from pathlib import Path
+
+import streamlit as st
+from dotenv import load_dotenv
+
+from app import (
+    LANG_MAP,
+    TONE_MAP,
+    SocialOutputs,
+    WeeklyCalendarPlan,
+    extract_video_id,
+    generate_social_content,
+    generate_weekly_calendar,
+    get_transcript,
+    refine_single_section,
+)
+from auth import (
+    admin_delete_generation,
+    admin_delete_user,
+    admin_list_all_generations,
+    admin_list_users,
+    admin_reset_free_uses,
+    admin_set_user_plan,
+    create_promo_code,
+    delete_promo_code,
+    delete_user_generation,
+    get_user_by_email,
+    get_user_generations,
+    increment_free_uses,
+    is_db_configured,
+    list_promo_codes,
+    login_user,
+    redeem_promo_code,
+    register_user,
+    rename_user_generation,
+    save_generation,
+    toggle_promo_code,
+    update_user_brand_profile,
+    upgrade_user_to_pro,
+)
+
+load_dotenv()
+
+FREE_TRIAL_LIMIT = 2
+HISTORY_LIMIT = 25
 
 
 def _get_logo_data_uri() -> str:
@@ -18,47 +62,7 @@ def _get_logo_data_uri() -> str:
             encoded = base64.b64encode(candidate.read_bytes()).decode("ascii")
             return f"data:image/jpeg;base64,{encoded}"
     return ""
-from dotenv import load_dotenv
-from app import (
-    TONE_MAP,
-    LANG_MAP,
-    SocialOutputs,
-    WeeklyCalendarPlan,
-    extract_video_id,
-    get_transcript,
-    generate_social_content,
-    refine_single_section,
-    generate_weekly_calendar,
-)
-from auth import (
-    is_db_configured,
-    get_user_by_email,
-    register_user,
-    login_user,
-    increment_free_uses,
-    upgrade_user_to_pro,
-    update_user_brand_profile,
-    save_generation,
-    get_user_generations,
-    rename_user_generation,
-    delete_user_generation,
-    admin_list_users,
-    admin_set_user_plan,
-    admin_reset_free_uses,
-    admin_delete_user,
-    admin_list_all_generations,
-    admin_delete_generation,
-    list_promo_codes,
-    create_promo_code,
-    toggle_promo_code,
-    delete_promo_code,
-    redeem_promo_code,
-)
 
-load_dotenv()
-
-FREE_TRIAL_LIMIT = 2
-HISTORY_LIMIT = 25
 
 UI_LANG_MAP = {
     "hu": ("🇭🇺", "Magyar"),
@@ -85,7 +89,7 @@ UI_TEXTS = {
         "m4_lbl": "Mentett előzmények, Pro kód vagy saját API kulcs",
         "guide_title": "💡 Új vagy itt? Így működik 30 másodpercben (Kezdő kalauz & Ötletek)",
         "guide_intro": "**Mi a ReelCraft lényege?** Egyetlen alapanyagból (YouTube-videóból, cikkből vagy nyers jegyzetből) **azonnal posztolható, formázott tartalomcsomagot** gyárt helyetted — így nem kell órákig a fehér lap felett ülnöd.",
-        "guide_steps": "**Hogyan használd 3 egyszerű lépésben?**\n1. **Adj meg egy forrást:** Illessz be egy YouTube-linket, VAGY nyisd le lent a *Haladó beállításokat* és másold be a szövegedet (teszteléshez kattints a *Mintaforrás betöltése* gombra).\n2. **Állítsd be a stílust:** Válassz hangnemet (pl. *Pörgős* rövid videókhoz, *Szakmai* LinkedInre), kimeneti nyelvet és sablont.\n3. **Generálj és használd fel:** Másold ki egy kattintással a kész szkriptet, A/B hookokat és formázott posztokat, vagy töltsd le a teljes csomagot `.md` fájlban!",
+        "guide_steps": "**Hogyan használd 3 egyszerű lépésben?**\n1. **Adj meg egy forrást:** Illessz be egy YouTube-linket, VAGY írd be a szövegedet közvetlenül az alapanyag mezőbe (teszteléshez kattints a *30 másodperces ügyfél-indító* gombra).\n2. **Állítsd be a stílust:** Válassz hangnemet (pl. *Pörgős* rövid videókhoz, *Szakmai* LinkedInre), kimeneti nyelvet és sablont.\n3. **Generálj és használd fel:** Másold ki egy kattintással a kész szkriptet, A/B hookokat és formázott posztokat, vagy töltsd le a teljes csomagot `.md` fájlban!",
         "guide_ideas": "**3 tuti ötlet, amire azonnal bevetheted:**\n- 🍔 **Helyi vállalkozás / Facebook + Reels:** Írd be a napi ajánlatot vagy újdonságot, és máris kész a Unicode-formázott Facebook-poszt és a Reels videószkript.\n- 🎥 **Videós újrahasznosítás:** Egy 10 perces videóból vágj ki 3–4 ütős TikTok / Reels / Shorts klipet a kész A/B hookokkal.\n- 💼 **Tartalomgyártás ügyfeleknek:** Készíts percek alatt kész tartalomcsomagokat más vállalkozóknak vagy podcastosoknak.",
         "ui_lang_label": "🌐 Language / Felület nyelve",
         "auth_title": "Felhasználói fiók",
@@ -105,7 +109,7 @@ UI_TEXTS = {
         "preset_label": "Célközönség / tartalomsablon",
         "note_label": "Célközönség / extra instrukció (szerkeszthető)",
         "note_placeholder": "Pl.: gyakorlatias, mérnöki szemmel, vagy helyi vendéglátós közönségnek",
-        "adv_title": "⚙️ Haladó beállítások (kézi szöveg / saját Gemini API kulcs – BYOK)",
+        "adv_title": "⚙️ Haladó beállítások (mintaforrás / saját Gemini API kulcs – BYOK)",
         "byok_guide": "**BYOK (Bring Your Own Key) – 3 gyors lépés:**\n1. Nyisd meg a **Google AI Studio** felületét a Google-fiókoddal.\n2. Kattints a **Get API key** menüpontra, és hozz létre egy új kulcsot.\n3. Illeszd be az alábbi mezőbe (így a saját kvótádat használod, extra közvetítői díj nélkül).",
         "sample_btn": "🧪 Mintaforrás betöltése a kézi szövegmezőbe",
         "manual_label": "✍️ Alapanyag / Jegyzet / Ajánlat (bármit beírhatsz ide – ebből készül a tartalom)",
@@ -116,32 +120,32 @@ UI_TEXTS = {
         "warn_missing_input": "Illessz be kézi forrásszöveget (cikk, jegyzet, poszt, felirat) — vagy adj meg egy érvényes YouTube-videó URL-t/ID-t.",
         "warn_empty_text": "A forrásszöveg üres.",
         "warn_limit_reached": "🔒 A fiókod elérte az ingyenes próba limitet ({limit} generálás). Aktiválj egy **Pro Hozzáférési Kódot** a bal oldali sávban (tartósan Pro lesz a fiókod), vagy adj meg saját Gemini API-kulcsot a Haladó beállításoknál!",
-        "warn_yt_block": "A felhős szerverről most nem sikerült automatikusan lekérni a YouTube-feliratot (a YouTube gyakran korlátozza a felhős IP-kéréseket). Nyisd meg a lent kinyílt **Haladó beállítások** részt, kattints a **Mintaforrás betöltése** gombra vagy másold be a saját szövegedet, és indítsd újra a generálást!",
-        "err_general": "Nem sikerült feldolgozni a kérést ({err}). Próbáld meg kézi forrásszöveggel a Haladó beállításoknál, vagy ellenőrizd a Gemini API-kulcsot.",
+        "warn_yt_block": "A felhős szerverről most nem sikerült automatikusan lekérni a YouTube-feliratot (a YouTube gyakran korlátozza a felhős IP-kéréseket). Másold be a szöveget közvetlenül az Alapanyag mezőbe, és indítsd újra a generálást!",
+        "err_general": "Nem sikerült feldolgozni a kérést ({err}). Próbáld meg kézi forrásszöveggel, vagy ellenőrizd a Gemini API-kulcsot.",
         "hist_title": "🗂️ Mentett előzmények",
-        "hist_select": "Korábbi generálás betöltése",
-        "hist_load_btn": "Kiválasztott betöltése",
+        "hist_select": "Korábbi generálás kiválasztása",
+        "hist_load_btn": "📂 Kiválasztott betöltése",
         "hist_empty": "Ehhez a fiókhoz még nincs mentett generálás.",
         "api_box_title": "💎 Csomag & Hozzáférés",
         "pro_code_label": "Pro Kód aktiválása a fiókhoz",
         "pro_code_placeholder": "Írd be a VIP / Pro kódot...",
         "pro_activate_btn": "Pro kód aktiválása",
         "pro_active": "🌟 PRO Kényelmi Fiók aktív (Korlátlan, kulcs nélkül)",
-        "brand_title": "🏷️ Márkaprofil / Fix adatok",
+        "brand_title": "🏷️ Vállalkozói / Márkaprofil",
         "brand_label": "Cégnév, cím, nyitvatartás, állandó stílus",
-        "brand_placeholder": "Pl.: Harap6 Büfékocsi | Nyíregyháza, Nyíregyházi út 2. | H–Szo 11:00–20:00 | Tegeződő, közvetlen stílus",
+        "brand_placeholder": "Pl.: Harap6 Büfékocsi | Nyíregyháza, Nyíregyházi út 2. | H–Szo 11:00–20:00",
         "bp_name_lbl": "Márka / Cégnév",
-        "bp_name_ph": "Pl.: ReelCraft",
+        "bp_name_ph": "Pl.: Harap6 Büfékocsi",
         "bp_desc_lbl": "Rövid leírás / Profil",
-        "bp_desc_ph": "Rövid háttérleírás",
+        "bp_desc_ph": "Pl.: Kézműves street food és napi menü",
         "bp_addr_lbl": "Cím / Helyszín (opcionális)",
-        "bp_addr_ph": "",
+        "bp_addr_ph": "Pl.: 4400 Nyíregyháza, Példa u. 12.",
         "bp_phone_lbl": "Telefonszám (opcionális)",
-        "bp_phone_ph": "",
+        "bp_phone_ph": "Pl.: +36 30 123 4567",
         "bp_contact_lbl": "E-mail / Weboldal (opcionális)",
-        "bp_contact_ph": "",
+        "bp_contact_ph": "Pl.: info@vallalkozas.hu",
         "bp_extra_lbl": "Egyéb / Stílus, nyitvatartás (opcionális)",
-        "bp_extra_ph": "",
+        "bp_extra_ph": "Pl.: H–P 11:00–20:00, tegeződő, közvetlen stílus",
         "brand_save_btn": "💾 Márkaprofil mentése",
         "brand_saved": "✅ Márkaprofil elmentve!",
         "use_brand_chk": "🏷️ Mentett márkaprofil automatikus beépítése a posztokba",
@@ -188,7 +192,7 @@ UI_TEXTS = {
         "m4_lbl": "Saved history, Pro Pass or own API key",
         "guide_title": "💡 New here? How it works in 30 seconds (Beginner Guide & Use Cases)",
         "guide_intro": "**What is ReelCraft?** It turns **one** piece of content (a YouTube video, article, or rough notes) into a **ready-to-publish, formatted content pack** — saving you hours of blank-page writing.",
-        "guide_steps": "**How to use it in 3 simple steps:**\n1. **Add a source:** Paste a YouTube link, OR expand *Advanced settings* below and paste your text (click *Load sample source* for an instant demo).\n2. **Pick your style:** Choose a tone (e.g., *Pörgős/Punchy* for short videos, *Szakmai/Pro* for LinkedIn), output language, and preset.\n3. **Generate & publish:** Copy ready-to-read scripts, A/B hooks, and formatted posts with one click, or download the full `.md` pack!",
+        "guide_steps": "**How to use it in 3 simple steps:**\n1. **Add a source:** Paste a YouTube link, OR type your text directly into the source field.\n2. **Pick your style:** Choose a tone, output language, and preset.\n3. **Generate & publish:** Copy ready-to-read scripts, A/B hooks, and formatted posts with one click, or download the full `.md` pack!",
         "guide_ideas": "**3 high-impact ways to use it right away:**\n- 🍔 **Local business / Facebook + Reels:** Paste today's special or update and get a Unicode-formatted Facebook post + Reels script.\n- 🎥 **Video repurposing:** Turn one long video into scroll-stopping TikTok / Reels / Shorts scripts with 3 A/B hooks.\n- 💼 **Client content packs:** Deliver complete multi-channel content packages for creators, coaches, or businesses in minutes.",
         "ui_lang_label": "🌐 Language / Interface language",
         "auth_title": "User Account",
@@ -202,13 +206,13 @@ UI_TEXTS = {
         "login_required": "🔐 Please log in or create a free account in the left sidebar to generate (includes 2 free trials)!",
         "step1_title": "🎛️ 1. Source, language & audience setup",
         "url_label": "Video URL (YouTube, TikTok, Instagram, Facebook) or ID",
-        "url_placeholder": "YouTube, TikTok, Reels vagy Facebook link (vagy hagyd üresen és írj kézi szöveget)",
+        "url_placeholder": "YouTube, TikTok, Reels or Facebook link (or leave empty and enter manual text)",
         "tone_label": "Tone",
         "out_lang_label": "Output language",
         "preset_label": "Audience / content preset",
         "note_label": "Target audience / custom instructions (editable)",
         "note_placeholder": "E.g.: practical engineering lens, or local street-food audience",
-        "adv_title": "⚙️ Advanced settings (manual text / own Gemini API key – BYOK)",
+        "adv_title": "⚙️ Advanced settings (sample source / own Gemini API key – BYOK)",
         "byok_guide": "**BYOK (Bring Your Own Key) – 3 quick steps:**\n1. Open **Google AI Studio** with your Google account.\n2. Click **Get API key** and create a new key.\n3. Paste it below to use your own quota with zero middleman markup.",
         "sample_btn": "🧪 Load sample source into manual text box",
         "manual_label": "✍️ Source text / Notes / Offer (write anything here – posts are generated from this)",
@@ -219,31 +223,31 @@ UI_TEXTS = {
         "warn_missing_input": "Provide a YouTube video URL/ID or paste manual source text.",
         "warn_empty_text": "Source text is empty.",
         "warn_limit_reached": "🔒 Your account reached the free trial limit ({limit} generations). Activate a **Pro Access Code** in the left sidebar to upgrade permanently, or paste your own Gemini API key under Advanced settings!",
-        "warn_yt_block": "Could not automatically fetch the YouTube transcript from the cloud server (YouTube often restricts cloud IP requests). Expand **Advanced settings** below, click **Load sample source** or paste your own text, and run again!",
-        "err_general": "Could not process the request ({err}). Try pasting manual text under Advanced settings or verify your Gemini API key.",
+        "warn_yt_block": "Could not automatically fetch the YouTube transcript from the cloud server. Paste your text directly into the source field and run again!",
+        "err_general": "Could not process the request ({err}). Try pasting manual text or verify your Gemini API key.",
         "hist_title": "🗂️ Saved history",
-        "hist_select": "Load previous generation",
-        "hist_load_btn": "Load selected",
+        "hist_select": "Select previous generation",
+        "hist_load_btn": "📂 Load selected",
         "hist_empty": "No saved generations for this account yet.",
         "api_box_title": "💎 Plan & Access",
         "pro_code_label": "Activate Pro Code on Account",
         "pro_code_placeholder": "Enter VIP / Pro code...",
         "pro_activate_btn": "Activate Pro Code",
         "pro_active": "🌟 PRO Keyless Account active (Unlimited)",
-        "brand_title": "🏷️ Brand Profile / Fixed Info",
+        "brand_title": "🏷️ Business / Brand Profile",
         "brand_label": "Brand name, address, hours, default style",
-        "brand_placeholder": "E.g.: Harap6 Food Truck | 2 Nyíregyházi út | Mon–Sat 11:00–20:00 | Friendly local tone",
-        "bp_name_lbl": "Márka / Cégnév",
-        "bp_name_ph": "Pl.: ReelCraft",
-        "bp_desc_lbl": "Rövid leírás / Profil",
-        "bp_desc_ph": "Rövid háttérleírás",
-        "bp_addr_lbl": "Cím / Helyszín (opcionális)",
+        "brand_placeholder": "E.g.: Harap6 Food Truck | 2 Nyíregyházi út | Mon–Sat 11:00–20:00",
+        "bp_name_lbl": "Brand / Business Name",
+        "bp_name_ph": "E.g.: ReelCraft",
+        "bp_desc_lbl": "Short Description / Profile",
+        "bp_desc_ph": "Short background description",
+        "bp_addr_lbl": "Address / Location (optional)",
         "bp_addr_ph": "",
-        "bp_phone_lbl": "Telefonszám (opcionális)",
+        "bp_phone_lbl": "Phone Number (optional)",
         "bp_phone_ph": "",
-        "bp_contact_lbl": "E-mail / Weboldal (opcionális)",
+        "bp_contact_lbl": "Email / Website (optional)",
         "bp_contact_ph": "",
-        "bp_extra_lbl": "Egyéb / Stílus, nyitvatartás (opcionális)",
+        "bp_extra_lbl": "Other / Style, Opening Hours (optional)",
         "bp_extra_ph": "",
         "brand_save_btn": "💾 Save Brand Profile",
         "brand_saved": "✅ Brand profile saved!",
@@ -283,14 +287,38 @@ for code in ("es", "fr", "de", "pt"):
 
 PRESET_MAP = {
     "egyedi": ("Egyedi / nincs előbeállítás", ""),
-    "street_food_local": ("Street food / vendéglátás (Facebook + Reels)", "Helyi vendéglátós és street food közönség: barátságos, étvágygerjesztő hangnem, pontos helyszínnel és nyitvatartással, valamint kommentindító kérdéssel."),
-    "tech_builder": ("Tech / mérnöki tartalomkészítők", "Gyakorlatias, műszaki szemléletű, konkrét tanulságokkal mérnököknek és építőknek."),
-    "shorts_creator": ("Rövid videós / YouTube Shorts csatorna", "Maximális megtartás, azonnali hook, feszes tempó, vágásra kész fókusz."),
-    "founder_b2b": ("Alapítók / B2B LinkedIn közönség", "Üzleti érték, tanulságok, tiszta struktúra és döntéshozóknak szóló hangvétel."),
-    "podcast_clip": ("Podcast / interjú kivonat", "Beszélgetős, emberközeli, kiemelve a legütősebb gondolatokat és idézeteket."),
-    "tutorial_how_to": ("Oktatóanyag / lépésről lépésre útmutató", "Világos, könnyen követhető lépések, tippek és gyakorlati megvalósítási tanácsok."),
-    "product_launch": ("Termék- / szoftverbemutató és promó", "Fókuszban a fő előnyök, a megoldott probléma, az eredmények és egy erős záró gondolat."),
-    "personal_story": ("Személyes márka / építői történet", "Őszinte, hiteles hangvétel, buktatókkal, tanulságokkal és közösségi kapcsolódással."),
+    "street_food_local": (
+        "Street food / vendéglátás (Facebook + Reels)",
+        "Helyi vendéglátós és street food közönség: barátságos, étvágygerjesztő hangnem, pontos helyszínnel és nyitvatartással, valamint kommentindító kérdéssel.",
+    ),
+    "tech_builder": (
+        "Tech / mérnöki tartalomkészítők",
+        "Gyakorlatias, műszaki szemléletű, konkrét tanulságokkal mérnököknek és építőknek.",
+    ),
+    "shorts_creator": (
+        "Rövid videós / YouTube Shorts csatorna",
+        "Maximális megtartás, azonnali hook, feszes tempó, vágásra kész fókusz.",
+    ),
+    "founder_b2b": (
+        "Alapítók / B2B LinkedIn közönség",
+        "Üzleti érték, tanulságok, tiszta struktúra és döntéshozóknak szóló hangvétel.",
+    ),
+    "podcast_clip": (
+        "Podcast / interjú kivonat",
+        "Beszélgetős, emberközeli, kiemelve a legütősebb gondolatokat és idézeteket.",
+    ),
+    "tutorial_how_to": (
+        "Oktatóanyag / lépésről lépésre útmutató",
+        "Világos, könnyen követhető lépések, tippek és gyakorlati megvalósítási tanácsok.",
+    ),
+    "product_launch": (
+        "Termék- / szoftverbemutató és promó",
+        "Fókuszban a fő előnyök, a megoldott probléma, az eredmények és egy erős záró gondolat.",
+    ),
+    "personal_story": (
+        "Személyes márka / építői történet",
+        "Őszinte, hiteles hangvétel, buktatókkal, tanulságokkal és közösségi kapcsolódással.",
+    ),
 }
 
 SAMPLE_TRANSCRIPT = (
@@ -359,7 +387,7 @@ def _parse_brand_profile(raw: str) -> dict:
         found = False
         for pref, key in prefix_map.items():
             if low.startswith(pref):
-                data[key] = part[len(pref):].strip()
+                data[key] = part[len(pref) :].strip()
                 matched_any = True
                 found = True
                 break
@@ -408,6 +436,8 @@ def render_sidebar_card(text: str, accent: str = "indigo", container=None) -> No
         """,
         unsafe_allow_html=True,
     )
+
+
 def is_admin_user(email: str | None) -> bool:
     if not email:
         return False
@@ -436,7 +466,14 @@ def get_valid_pro_codes() -> set[str]:
     return {c.strip() for c in raw_codes.split(",") if c.strip()}
 
 
-def _build_smart_label(source_id: str, tone_slug: str, lang_slug: str, stamp_short: str, result: SocialOutputs, manual_text: str = "") -> str:
+def _build_smart_label(
+    source_id: str,
+    tone_slug: str,
+    lang_slug: str,
+    stamp_short: str,
+    result: SocialOutputs,
+    manual_text: str = "",
+) -> str:
     candidate = ""
     for raw in [
         result.short_video_hook,
@@ -458,6 +495,73 @@ def _build_smart_label(source_id: str, tone_slug: str, lang_slug: str, stamp_sho
         prefix = "Kézi szöveg" if source_id == "demo_or_manual" else source_id
 
     return f"{prefix} ({tone_slug}, {lang_slug}) – {stamp_short}"
+
+
+def _break_lines_readable(val: object, paragraph_mode: bool = False) -> str:
+    s = str(val or "").strip()
+    if not s:
+        return ""
+
+    typo_fixes = {
+        "többfatoros": "többcsatornás",
+        "Többfatoros": "Többcsatornás",
+        "elköthetsz": "elkövethetsz",
+        "Elköthetsz": "Elkövethetsz",
+    }
+    for wrong, right in typo_fixes.items():
+        s = re.sub(rf"\b{re.escape(wrong)}\b", right, s)
+
+    subject_line = ""
+    subj_match = re.search(r"(?:^|\n)\s*(Tárgy:|Subject:)\s*(.+)", s, flags=re.IGNORECASE)
+    if subj_match:
+        prefix_lbl = subj_match.group(1).strip()
+        subj_val = subj_match.group(2).strip()
+        subject_line = f"**{prefix_lbl}** {subj_val}"
+        s = (s[: subj_match.start()] + s[subj_match.end() :]).strip()
+
+    sep = "\n\n" if paragraph_mode else "  \n"
+    raw_lines = [ln.strip() for ln in s.splitlines() if ln.strip()]
+
+    formatted_parts = []
+    for line in raw_lines:
+        is_list = line.startswith(("-", "*", "•")) or (
+            len(line) > 2 and line[0].isdigit() and line[1:3] in (". ", ") ")
+        )
+        if is_list:
+            formatted_parts.append(line)
+            continue
+
+        sentences = []
+        buf = []
+        i = 0
+        n = len(line)
+        while i < n:
+            ch = line[i]
+            buf.append(ch)
+            if ch in ".!?" and (i + 1 == n or line[i + 1] == " "):
+                piece = "".join(buf).strip()
+                if piece and not (len(piece) <= 3 and piece[:-1].isdigit()):
+                    sentences.append(piece)
+                    buf = []
+            i += 1
+        if buf:
+            tail = "".join(buf).strip()
+            if tail:
+                sentences.append(tail)
+
+        merged = []
+        for sent in sentences:
+            if merged and len(sent) <= 45 and "@" in sent and not sent.lower().startswith(("írj ", "elérhetőség:", "kapcsolat:")):
+                merged[-1] = f"{merged[-1]} {sent}"
+            else:
+                merged.append(sent)
+
+        formatted_parts.append(sep.join(merged))
+
+    body = "\n\n".join(formatted_parts)
+    if subject_line:
+        return f"{subject_line}\n\n{body}".strip()
+    return body
 
 
 def build_markdown(source_id: str, tone_slug: str, lang_slug: str, result: SocialOutputs) -> str:
@@ -487,76 +591,6 @@ def build_markdown(source_id: str, tone_slug: str, lang_slug: str, result: Socia
     )
 
 
-def _break_lines_readable(val: object, paragraph_mode: bool = False) -> str:
-    import re
-    typo_fixes = {
-        "többfatoros": "többcsatornás",
-        "Többfatoros": "Többcsatornás",
-        "elköthetsz": "elkövethetsz",
-        "Elköthetsz": "Elkövethetsz",
-    }
-    for wrong, right in typo_fixes.items():
-        s = re.sub(rf"\b{re.escape(wrong)}\b", right, s)
-    s = str(val or "").strip()
-    if not s:
-        return ""
-
-    # Tárgy: sor kiemelese a hirlevel elejere, ha belul szerepel
-    subject_line = ""
-    subj_match = re.search(r"(?:^|\n)\s*(Tárgy:|Subject:)\s*(.+)", s, flags=re.IGNORECASE)
-    if subj_match:
-        prefix_lbl = subj_match.group(1).strip()
-        subj_val = subj_match.group(2).strip()
-        subject_line = f"**{prefix_lbl}** {subj_val}"
-        s = (s[:subj_match.start()] + s[subj_match.end():]).strip()
-
-    # Elvalaszto a mondatok/bekezdesek kozott
-    sep = "\n\n" if paragraph_mode else "  \n"
-    raw_lines = [ln.strip() for ln in s.splitlines() if ln.strip()]
-
-    formatted_parts = []
-    for line in raw_lines:
-        is_list = line.startswith(("-", "*", "•")) or (
-            len(line) > 2 and line[0].isdigit() and line[1:3] in (". ", ") ")
-        )
-        if is_list:
-            formatted_parts.append(line)
-            continue
-
-        # Mondatvegi irasjelek menti szetbontas
-        sentences = []
-        buf = []
-        i = 0
-        n = len(line)
-        while i < n:
-            ch = line[i]
-            buf.append(ch)
-            if ch in ".!?" and (i + 1 == n or line[i + 1] == " "):
-                piece = "".join(buf).strip()
-                if piece and not (len(piece) <= 3 and piece[:-1].isdigit()):
-                    sentences.append(piece)
-                    buf = []
-            i += 1
-        if buf:
-            tail = "".join(buf).strip()
-            if tail:
-                sentences.append(tail)
-
-        # Ha az utolso mondat egy rovid email/elerhetoseg, osszefuzzuk az elotte levo mondattal
-        merged = []
-        for sent in sentences:
-            if merged and len(sent) <= 45 and "@" in sent and not sent.lower().startswith(("írj ", "elérhetőség:", "kapcsolat:")):
-                merged[-1] = f"{merged[-1]} {sent}"
-            else:
-                merged.append(sent)
-
-        formatted_parts.append(sep.join(merged))
-
-    body = "\n\n".join(formatted_parts)
-    if subject_line:
-        return f"{subject_line}\n\n{body}".strip()
-    return body
-
 def _hydrate_history_from_db(email: str) -> list[dict]:
     items: list[dict] = []
     for row in get_user_generations(email, limit=HISTORY_LIMIT):
@@ -568,6 +602,7 @@ def _hydrate_history_from_db(email: str) -> list[dict]:
             parsed_res = SocialOutputs.model_validate(raw_obj)
             items.append(
                 {
+                    "id": row.get("id"),
                     "label": row["label"],
                     "markdown": row["markdown_text"],
                     "json": row["json_text"],
@@ -590,7 +625,7 @@ if "history_loaded_for" not in st.session_state:
 if "active_item" not in st.session_state:
     st.session_state.active_item = None
 if "show_advanced" not in st.session_state:
-    st.session_state.show_advanced = True
+    st.session_state.show_advanced = False
 if "manual_text_value" not in st.session_state:
     st.session_state.manual_text_value = ""
 if "user_email" not in st.session_state:
@@ -603,7 +638,12 @@ if not st.session_state.user_email:
 
 t = UI_TEXTS.get(st.session_state.ui_lang, UI_TEXTS["hu"])
 
-st.set_page_config(page_title=t["page_title"], page_icon="🎬", layout="wide")
+st.set_page_config(
+    page_title=t["page_title"],
+    page_icon="🎬",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
 
 st.markdown(
     """
@@ -634,8 +674,8 @@ st.markdown(
         color: #475569 !important;
     }
 
-    /* Felső Streamlit toolbar (Share, GitHub, menü) elrejtése */
-    [data-testid="stToolbar"],
+    /* Felső Streamlit toolbar (Share, GitHub, menü) elrejtése, DE a fejléc nyitógombja maradjon meg */
+    [data-testid="stToolbarActions"],
     [data-testid="stDecoration"],
     [data-testid="stStatusWidget"],
     #MainMenu,
@@ -646,11 +686,38 @@ st.markdown(
 
     header[data-testid="stHeader"] {
         background: transparent !important;
-        height: 2.2rem !important;
+        pointer-events: none !important;
+    }
+
+    header[data-testid="stHeader"] button,
+    [data-testid="stSidebarCollapsedControl"],
+    [data-testid="stExpandSidebarButton"],
+    [data-testid="collapsedControl"] {
+        pointer-events: auto !important;
+        display: inline-flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        position: fixed !important;
+        top: 0.75rem !important;
+        left: 0.75rem !important;
+        z-index: 999999 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 10px !important;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14) !important;
+    }
+
+    header[data-testid="stHeader"] button *,
+    [data-testid="stSidebarCollapsedControl"] *,
+    [data-testid="stExpandSidebarButton"] *,
+    [data-testid="collapsedControl"] * {
+        color: #0f172a !important;
+        fill: #0f172a !important;
     }
 
     .block-container {
-        padding-top: 1.2rem !important;
+        padding-top: 1.5rem !important;
     }
 
     /* Hero banner és 4 kártyás kiemelő rács */
@@ -833,38 +900,27 @@ st.markdown(
         border: 1px solid #1e293b !important;
         border-radius: 12px !important;
     }
-
-    /* Oldalsáv (menü) nyitógombjának fix, látható megjelenítése */
-    [data-testid="stSidebarCollapsedControl"],
-    button[kind="headerNoBorder"] {
-        display: flex !important;
-        visibility: visible !important;
-        opacity: 1 !important;
-        position: fixed !important;
-        top: 0.75rem !important;
-        left: 0.75rem !important;
-        z-index: 999999 !important;
-        background: #ffffff !important;
-        color: #0f172a !important;
-        border: 1px solid #cbd5e1 !important;
-        border-radius: 10px !important;
-        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12) !important;
-    }
-
-    [data-testid="stSidebarCollapsedControl"] *,
-    button[kind="headerNoBorder"] * {
-        color: #0f172a !important;
-        fill: #0f172a !important;
-    }
 </style>
 """,
     unsafe_allow_html=True,
 )
 
+# Aktuális felhasználó és előzmények betöltése
+current_user = None
+if st.session_state.get("user_email") and is_db_configured():
+    try:
+        current_user = get_user_by_email(st.session_state.user_email)
+    except Exception:
+        current_user = None
 
+if current_user and st.session_state.history_loaded_for != current_user["email"]:
+    try:
+        st.session_state.history = _hydrate_history_from_db(current_user["email"])
+        st.session_state.history_loaded_for = current_user["email"]
+    except Exception:
+        pass
 
-
-# --- Bal oldali menüsáv (Logo, Felhasználói fiók, Nyelv) ---
+# --- Bal oldali menüsáv (Logo, Felhasználói fiók, Vállalkozói profil, Mentett előzmények, Nyelv) ---
 with st.sidebar:
     _sb_logo_uri = _get_logo_data_uri()
     if _sb_logo_uri:
@@ -881,22 +937,15 @@ with st.sidebar:
 
     st.markdown(f"### {t['auth_title']}")
 
-    _sb_user = None
-    if st.session_state.get("user_email") and is_db_configured():
-        try:
-            _sb_user = get_user_by_email(st.session_state.user_email)
-        except Exception:
-            _sb_user = None
-
     if st.session_state.get("user_email"):
         render_sidebar_card(f"👤 {st.session_state.user_email}", "indigo", container=st.sidebar)
 
-        if _sb_user:
-            _plan = (_sb_user.get("plan") or "free").lower()
+        if current_user:
+            _plan = (current_user.get("plan") or "free").lower()
             if _plan == "pro":
                 render_sidebar_card("⭐ Pro előfizetés aktív", "emerald", container=st.sidebar)
             else:
-                _used = int(_sb_user.get("free_uses") or 0)
+                _used = int(current_user.get("free_uses") or 0)
                 _left = max(0, FREE_TRIAL_LIMIT - _used)
                 render_sidebar_card(
                     f"Free csomag · {_left}/{FREE_TRIAL_LIMIT} ingyenes próba maradt",
@@ -904,7 +953,7 @@ with st.sidebar:
                     container=st.sidebar,
                 )
 
-            if is_admin_user(_sb_user.get("email")):
+            if is_admin_user(current_user.get("email")):
                 st.toggle("👑 Admin Központ megnyitása", key="admin_mode")
 
             if _plan != "pro":
@@ -919,9 +968,81 @@ with st.sidebar:
                             else:
                                 st.error(_msg_p)
 
+            # 1. Vállalkozói / Márkaprofil szerkesztő
+            st.divider()
+            with st.expander(t["brand_title"], expanded=False):
+                _parsed_bp = _parse_brand_profile(str(current_user.get("brand_profile") or ""))
+                _bp_name = st.text_input(t["bp_name_lbl"], value=_parsed_bp["name"], placeholder=t["bp_name_ph"], key="sb_bp_name")
+                _bp_desc = st.text_input(t["bp_desc_lbl"], value=_parsed_bp["desc"], placeholder=t["bp_desc_ph"], key="sb_bp_desc")
+                _bp_addr = st.text_input(t["bp_addr_lbl"], value=_parsed_bp["address"], placeholder=t["bp_addr_ph"], key="sb_bp_addr")
+                _bp_phone = st.text_input(t["bp_phone_lbl"], value=_parsed_bp["phone"], placeholder=t["bp_phone_ph"], key="sb_bp_phone")
+                _bp_contact = st.text_input(t["bp_contact_lbl"], value=_parsed_bp["contact"], placeholder=t["bp_contact_ph"], key="sb_bp_contact")
+                _bp_extra = st.text_area(t["bp_extra_lbl"], value=_parsed_bp["extra"], placeholder=t["bp_extra_ph"], height=75, key="sb_bp_extra")
+
+                if st.button(t["brand_save_btn"], key="sb_bp_save_btn", use_container_width=True):
+                    _formatted_bp = _format_brand_profile(
+                        {
+                            "name": _bp_name,
+                            "desc": _bp_desc,
+                            "address": _bp_addr,
+                            "phone": _bp_phone,
+                            "contact": _bp_contact,
+                            "extra": _bp_extra,
+                        }
+                    )
+                    try:
+                        update_user_brand_profile(current_user["email"], _formatted_bp)
+                        st.success(t["brand_saved"])
+                        st.rerun()
+                    except Exception as _bp_err:
+                        st.error(f"Mentési hiba: {_bp_err}")
+
+            # 2. Mentett előzmények
+            st.divider()
+            with st.expander(t["hist_title"], expanded=True):
+                if st.session_state.history:
+                    _hist_labels = [item["label"] for item in st.session_state.history]
+                    _sel_h_idx = st.selectbox(
+                        t["hist_select"],
+                        options=range(len(_hist_labels)),
+                        format_func=lambda idx: _hist_labels[idx],
+                        key="sb_hist_select",
+                    )
+                    _chosen_hist = st.session_state.history[_sel_h_idx]
+                    if st.button(t["hist_load_btn"], key="sb_hist_load_btn", use_container_width=True):
+                        st.session_state.active_item = _chosen_hist
+                        st.rerun()
+
+                    if _chosen_hist.get("id") is not None:
+                        _new_hist_lbl = st.text_input(
+                            "Átnevezés",
+                            value=_chosen_hist["label"],
+                            key=f"sb_hist_ren_{_chosen_hist['id']}",
+                        )
+                        _hc1, _hc2 = st.columns(2)
+                        with _hc1:
+                            if st.button("✏️ Ment", key=f"sb_hist_ren_btn_{_chosen_hist['id']}", use_container_width=True):
+                                if _new_hist_lbl.strip():
+                                    rename_user_generation(current_user["email"], _chosen_hist["id"], _new_hist_lbl.strip())
+                                    st.session_state.history_loaded_for = None
+                                    st.rerun()
+                        with _hc2:
+                            if st.button("🗑️ Törlés", key=f"sb_hist_del_btn_{_chosen_hist['id']}", use_container_width=True):
+                                delete_user_generation(current_user["email"], _chosen_hist["id"])
+                                if st.session_state.active_item and st.session_state.active_item.get("id") == _chosen_hist["id"]:
+                                    st.session_state.active_item = None
+                                st.session_state.history_loaded_for = None
+                                st.rerun()
+                else:
+                    st.caption(t["hist_empty"])
+
+        st.divider()
         if st.button(t["logout_btn"], key="sb_logout_btn", use_container_width=True):
             st.session_state.user_email = None
             st.session_state.admin_mode = False
+            st.session_state.history = []
+            st.session_state.history_loaded_for = None
+            st.session_state.active_item = None
             if "rc_sess" in st.query_params:
                 del st.query_params["rc_sess"]
             st.rerun()
@@ -975,6 +1096,7 @@ with st.sidebar:
         st.session_state.ui_lang = _sel_lang
         st.rerun()
 
+# --- Hero szekció ---
 _hero_html_body = textwrap.dedent(f"""
 <div class="rc-hero">
 <h1 class="rc-hero-title">{t["hero_title"]}</h1>
@@ -1001,14 +1123,7 @@ _hero_html_body = textwrap.dedent(f"""
 """).strip()
 st.markdown(_hero_html_body, unsafe_allow_html=True)
 
-if "current_user" not in globals():
-    current_user = None
-    if st.session_state.get("user_email") and is_db_configured():
-        try:
-            current_user = get_user_by_email(st.session_state.user_email)
-        except Exception:
-            current_user = None
-
+# --- Admin Központ ---
 if current_user and is_admin_user(current_user["email"]) and st.session_state.get("admin_mode", False):
     with st.container(border=True):
         st.markdown("## 👑 ReelCraft Admin Központ")
@@ -1055,7 +1170,7 @@ if current_user and is_admin_user(current_user["email"]) and st.session_state.ge
                             "Márkaprofil": (u.get("brand_profile") or "—")[:60],
                             "Utolsó generálás": next(
                                 (str(g.get("created_at", ""))[:16].replace("T", " ") for g in all_gens if g.get("user_email") == u.get("email")),
-                                "—"
+                                "—",
                             ),
                             "Regisztrált": str(u.get("created_at", ""))[:19].replace("T", " "),
                         }
@@ -1157,7 +1272,7 @@ if current_user and is_admin_user(current_user["email"]) and st.session_state.ge
                             delete_promo_code(sel_code)
                             st.rerun()
             else:
-                st.info("Még nincs kuponkód az adatbázisban (futtasd le a Supabase SQL-t!).")
+                st.info("Még nincs kuponkód az adatbázisban.")
 
         with adm_tab_gens:
             if all_gens:
@@ -1201,6 +1316,7 @@ if current_user and is_admin_user(current_user["email"]) and st.session_state.ge
                 st.info("Még nincs mentett generálás a rendszerben.")
     st.stop()
 
+# --- Kezdő kalauz ---
 with st.expander(t["guide_title"], expanded=False):
     st.markdown(t["guide_intro"])
     g_col1, g_col2 = st.columns(2)
@@ -1209,6 +1325,7 @@ with st.expander(t["guide_title"], expanded=False):
     with g_col2:
         st.markdown(t["guide_ideas"])
 
+# --- 1. Lépés: Forrás és beállítások ---
 with st.container(border=True):
     st.markdown(f"### {t['step1_title']}")
     with st.expander("🚀 30 másodperces ügyfél-indító (gyors példa helyi ajánlathoz)", expanded=False):
@@ -1219,8 +1336,8 @@ with st.container(border=True):
                 "A szaftos tépett húsos szendvicsből is korlátozott adag készült. "
                 "Gyere be ebédre vagy délutáni beugróra, amíg a készlet tart!"
             )
-            st.session_state.show_advanced = True
             st.rerun()
+
     url_input = st.text_input(
         t["url_label"],
         placeholder=t["url_placeholder"],
@@ -1268,6 +1385,7 @@ with st.container(border=True):
         placeholder="Pl.: Csülkös babgulyás 2290 Ft, házi lángos 1190 Ft, péntek 18:00-ig",
         key="promo_offer_input",
     )
+
     active_brand_profile = ""
     if current_user and str(current_user.get("brand_profile") or "").strip():
         use_brand = st.checkbox(t["use_brand_chk"], value=True, key="use_brand_chk_widget")
@@ -1279,8 +1397,6 @@ with st.container(border=True):
         if st.button(t["sample_btn"]):
             st.session_state.manual_text_value = SAMPLE_TRANSCRIPT
             st.rerun()
-
-
 
         custom_api_key = st.text_input(
             t["api_key_label"],
@@ -1326,6 +1442,7 @@ if run_clicked:
                     effective_note = custom_note
                     if promo_offer.strip():
                         effective_note = (f"{custom_note}\n" if custom_note.strip() else "") + f"Aktuális ajánlat / akció / ár / esemény: {promo_offer.strip()}"
+
                     result = generate_social_content(
                         transcript,
                         tone_desc,
@@ -1371,7 +1488,7 @@ if run_clicked:
                     }
                     st.session_state.history.insert(0, new_item)
                     st.session_state.history = st.session_state.history[:HISTORY_LIMIT]
-                    st.session_state.history_loaded_for = current_user["email"]
+                    st.session_state.history_loaded_for = None
                     st.session_state.active_item = new_item
                     st.session_state.show_advanced = False
                     st.rerun()
@@ -1386,6 +1503,7 @@ if run_clicked:
                 else:
                     st.error(t["err_general"].format(err=err_msg))
 
+# --- 2. Lépés: Elkészült Creator Pack ---
 active = st.session_state.active_item
 if active:
     res = active["result"]
@@ -1413,14 +1531,13 @@ if active:
             )
 
         st.markdown("")
-        tab_all, tab_tiktok, tab_shorts, tab_fb, tab_linkedin, tab_prompts, tab_weekly, tab_x, tab_news = st.tabs([
+        tab_all, tab_tiktok, tab_shorts, tab_fb, tab_linkedin, tab_prompts, tab_x, tab_news = st.tabs([
             t["tab_all"],
             t["tab_tiktok"],
             t["tab_shorts"],
             t["tab_fb"],
             t["tab_linkedin"],
             t["tab_prompts"],
-            "📅 Heti Naptár (5 nap)",
             t["tab_x"],
             t["tab_news"],
         ])
